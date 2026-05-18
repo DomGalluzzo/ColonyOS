@@ -10,10 +10,11 @@ namespace ColonyOS.Gateway.Services
         Task<ColonyState> GetCurrentStateAsync(CancellationToken cancellationToken = default);
         Task<IReadOnlyCollection<Alert>> GetAlertsAsync(CancellationToken cancellationToken = default);
         Task<bool> AcknowledgeAlertAsync(Guid alertId, CancellationToken cancellationToken = default);
-        Task<TaskItem> CreateTaskAsync(TaskItem taskItem, CancellationToken cancellationToken = default);
-        Task<List<TaskItem>> GetActiveTasksAsync(CancellationToken cancellationToken = default);
-        Task<TaskItem> UpdateTaskStatusAsync(UpdateTaskStatusRequest taskStatusRequest, CancellationToken cancellationToken = default);
-        Task<TaskItem> AssignCrewToTaskAsync(AssignCrewToTaskRequest request, CancellationToken cancellationToken = default);
+        Task<TaskItem> CreateTaskAsync(CreateTaskRequest request, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<TaskItem>> GetActiveTasksAsync(CancellationToken cancellationToken = default);
+        Task<TaskItem?> UpdateTaskStatusAsync(UpdateTaskStatusRequest taskStatusRequest, CancellationToken cancellationToken = default);
+        Task<TaskItem?> AssignCrewToTaskAsync(AssignCrewToTaskRequest request, CancellationToken cancellationToken = default);
+        Task<bool> ReleaseCrewFromTaskAsync(Guid taskId, CancellationToken cancellationToken = default);
         Task<bool> BeginCrewRecoveryAsync(Guid crewId, CancellationToken cancellationToken = default);
     }
 }

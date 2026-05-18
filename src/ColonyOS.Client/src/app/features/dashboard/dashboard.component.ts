@@ -10,7 +10,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ColonyDashboardRealtimeService } from '../../shared/services/colony-dashboard-realtime.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CrewMemberService } from '../../shared/services/crew-member.service';
-import { CrewMember, CrewRecoveryStateEnum } from '../../shared/models/crew-member.model';
 
 @Component({
   selector: 'app-dashboard',
@@ -23,7 +22,6 @@ export class DashboardComponent implements OnInit {
   public isLoading = false;
   public errorMessage: HttpErrorResponse | null = null;
   public selectedAlert: Alert | null = null;
-  public tasks: TaskModel[];
   public selectedTaskId: string | null = null;
 
   constructor(
@@ -87,8 +85,16 @@ export class DashboardComponent implements OnInit {
   public assignCrewToTask(crewMemberId: string): void {
     if (!this.selectedTaskId) return;
 
+    this.assignCrew(this.selectedTaskId, crewMemberId);
+  }
+
+  public reassignCrewToTask(request: { taskId: string; crewMemberId: string; }): void {
+    this.assignCrew(request.taskId, request.crewMemberId);
+  }
+
+  private assignCrew(taskId: string, crewMemberId: string): void {
     this.tasksService.assignCrewToTask({
-      taskId: this.selectedTaskId,
+      taskId,
       crewMemberId
     }).subscribe({
       next: () => {
@@ -113,11 +119,15 @@ export class DashboardComponent implements OnInit {
   }
 
   public releaseCrewMemberFromTask(taskId: string): void {
-    this.tasksService.releaseCrewFromTask(taskId)
-      .subscribe(() => {
+    this.tasksService.releaseCrewFromTask(taskId).subscribe({
+      next: () => {
         this.selectedTaskId = null;
         this.loadInitialDashboard();
-      });
+      },
+      error: error => {
+        this.errorMessage = error;
+      }
+    });
   }
 
   private loadInitialDashboard(): void {
@@ -136,19 +146,4 @@ export class DashboardComponent implements OnInit {
     })
   }
 
-  private loadTasks(): void {
-    this.isLoading = true;
-    this.errorMessage = null;
-
-    this.tasksService.getActiveTasks().subscribe({
-      next: (tasks) => {
-        this.tasks = tasks;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.errorMessage = error;
-        this.isLoading = false;
-      }
-    })
-  }
 }

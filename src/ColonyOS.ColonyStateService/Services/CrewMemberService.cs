@@ -42,8 +42,9 @@ namespace ColonyOS.ColonyStateService.Services
 
         private bool CanCrewMemberBeginRecovery(CrewMember crewMember)
         {
-            if (crewMember == null) return false;
             if (crewMember.Fatigue <= 0) return false;
+            if (crewMember.CurrentTaskId.HasValue) return false;
+            if (crewMember.RecoveryState == CrewRecoveryStateEnum.Recovering) return false;
 
             return true;
         }

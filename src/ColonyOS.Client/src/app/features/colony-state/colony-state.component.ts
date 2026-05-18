@@ -47,7 +47,7 @@ export class ColonyStateComponent {
     return 'normal';
   }
 
-  public isResourceBeingRepaired(resource: any): boolean {
+  public isResourceBeingRepaired(resource: ColonyResource): boolean {
     return this.colonyState.tasks?.some(task => 
       task.resourceType === resource.resourceType &&
       task.status === this.taskStatusEnum.InProgress &&

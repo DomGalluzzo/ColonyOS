@@ -9,26 +9,24 @@ namespace ColonyOS.ColonyStateService.Controllers
     [Route("api/tasks")]
     public class TasksController : ControllerBase
     {
-        private readonly ITaskService _taskService;
         private readonly IColonyStateService _colonyStateService;
 
-        public TasksController(ITaskService taskService, IColonyStateService colonyStateService)
+        public TasksController(IColonyStateService colonyStateService)
         {
-            _taskService = taskService;
             _colonyStateService = colonyStateService;
         }
 
         [HttpGet]
-        public ActionResult<IReadOnlyList<TaskItem>> GetActiveTasks(CancellationToken cancellationToken)
+        public async Task<ActionResult<IReadOnlyList<TaskItem>>> GetActiveTasks(CancellationToken cancellationToken)
         {
-            var tasks = _taskService.GetActiveTasks(cancellationToken);
+            var tasks = await _colonyStateService.GetActiveTasksAsync(cancellationToken);
             return Ok(tasks);
         }
 
         [HttpPost]
-        public ActionResult<TaskItem> CreateTask([FromBody] CreateTaskRequest createTaskRequest, CancellationToken cancellationToken)
+        public async Task<ActionResult<TaskItem>> CreateTask([FromBody] CreateTaskRequest createTaskRequest, CancellationToken cancellationToken)
         {
-            var createdTask = _taskService.CreateTask(createTaskRequest);
+            var createdTask = await _colonyStateService.CreateTaskAsync(createTaskRequest, cancellationToken);
             return CreatedAtAction(nameof(GetActiveTasks), new { id = createdTask.Id }, createdTask);
         }
 
@@ -45,10 +43,21 @@ namespace ColonyOS.ColonyStateService.Controllers
             return Ok(task);
         }
 
-        [HttpPatch("status")]
-        public ActionResult<TaskItem> UpdateTaskStatus([FromBody] UpdateTaskStatusRequest updateTaskStatusRequest, CancellationToken cancellationToken)
+        [HttpPost("{taskId:guid}/release-crew")]
+        public async Task<IActionResult> ReleaseCrewFromTask(Guid taskId, CancellationToken cancellationToken)
         {
-            var updatedTask = _taskService.UpdateTaskStatus(updateTaskStatusRequest);
+            var released = await _colonyStateService.ReleaseCrewFromTaskAsync(taskId, cancellationToken);
+
+            if (!released)
+                return NotFound();
+
+            return NoContent();
+        }
+
+        [HttpPatch("status")]
+        public async Task<ActionResult<TaskItem>> UpdateTaskStatus([FromBody] UpdateTaskStatusRequest updateTaskStatusRequest, CancellationToken cancellationToken)
+        {
+            var updatedTask = await _colonyStateService.UpdateTaskStatusAsync(updateTaskStatusRequest, cancellationToken);
 
             if (updatedTask is null)
                 return NotFound();

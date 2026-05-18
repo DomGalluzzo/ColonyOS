@@ -28,7 +28,7 @@ export enum TargetSystem {
   Power,
   Food,
   Habitat,
-  Communications
+  Radiation
 }
 
 export interface TaskModel {
@@ -52,7 +52,7 @@ export interface CreateTaskRequest {
   title: string;
   description?: string | null;
   taskType: TaskType;
-  targetSystem?: TargetSystem | null;
+  targetSubsystem?: TargetSystem | null;
   taskPriority: TaskPriority;
   estimatedDurationMinutes: number;
   sourceAlertId?: string | null;

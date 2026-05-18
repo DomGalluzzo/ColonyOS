@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CrewMember, CrewRecoveryStateEnum, CrewRoleEnum, CrewSkillEnum } from '../../shared/models/crew-member.model';
 import { TaskModel } from '../../shared/models/task-item.model';
+import { crewRoleLabels, crewSkillLabels } from '../../shared/constants/enum-display';
 
 @Component({
   selector: 'app-crew',
@@ -18,36 +19,6 @@ export class CrewComponent {
 
   public recoveryStateEnum = CrewRecoveryStateEnum;
   public selectedCrewByTaskId: Record<string, CrewMember | null> = {};
-
-  public readonly crewSkillNames = [
-    { label: 'Electrical Repair', value: CrewSkillEnum.ElectricalRepair },
-    { label: 'Mechanical Repair', value: CrewSkillEnum.MechanicalRepair },
-    { label: 'Life Support Systems', value: CrewSkillEnum.LifeSupportSystems },
-    { label: 'Medical Treatment', value: CrewSkillEnum.MedicalTreatment },
-    { label: 'EVA Operations', value: CrewSkillEnum.EVAOperations },
-    { label: 'Research Analysis', value: CrewSkillEnum.ResearchAnalysis },
-    { label: 'Agriculture', value: CrewSkillEnum.Agriculture },
-    { label: 'Robotics', value: CrewSkillEnum.Robotics },
-    { label: 'Structural Engineering', value: CrewSkillEnum.StructuralEngineering },
-    { label: 'Radiation Mitigation', value: CrewSkillEnum.RadiationMitigation },
-    { label: 'Communications', value: CrewSkillEnum.Communications },
-    { label: 'Navigation', value: CrewSkillEnum.Navigation },
-    { label: 'Resource Optimization', value: CrewSkillEnum.ResourceOptimization },
-    { label: 'Emergency Response', value: CrewSkillEnum.EmergencyResponse },
-    { label: 'Software Systems', value: CrewSkillEnum.SoftwareSystems }
-  ];
-
-  public readonly crewRoleNames = [
-    { label: 'Commander', value: CrewRoleEnum.Commander },
-    { label: 'Engineer', value: CrewRoleEnum.Engineer },
-    { label: 'Scientist', value: CrewRoleEnum.Scientist },
-    { label: 'Medic', value: CrewRoleEnum.Medic },
-    { label: 'Technician', value: CrewRoleEnum.Technician },
-    { label: 'Pilot', value: CrewRoleEnum.Pilot },
-    { label: 'Security Officer', value: CrewRoleEnum.SecurityOfficer },
-    { label: 'Botanist', value: CrewRoleEnum.Botanist },
-    { label: 'Operations Specialist', value: CrewRoleEnum.OperationsSpecialist }
-  ];
 
   get availableCrewMembers(): CrewMember[] {
     return this.crewMembers.filter(crew =>
@@ -74,11 +45,11 @@ export class CrewComponent {
   }
 
   public getCrewSkillName(skill: CrewSkillEnum): string {
-    return this.crewSkillNames.find(x => x.value === skill)?.label ?? 'Unknown';
+    return crewSkillLabels[skill] ?? 'Unknown';
   }
 
   public getCrewRoleName(role: CrewRoleEnum): string {
-    return this.crewRoleNames.find(x => x.value === role)?.label ?? 'Unknown';
+    return crewRoleLabels[role] ?? 'Unknown';
   }
 
   public getCrewStatus(crewMember: CrewMember): string {

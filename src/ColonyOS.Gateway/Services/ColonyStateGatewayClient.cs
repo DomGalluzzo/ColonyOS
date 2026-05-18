@@ -57,7 +57,7 @@ namespace ColonyOS.Gateway.Services
             return true;
         }
 
-        public async Task<List<TaskItem>> GetActiveTasksAsync(CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<TaskItem>> GetActiveTasksAsync(CancellationToken cancellationToken)
         {
             var response = await _httpClient.GetAsync($"{MicroserviceConstants.Routes.Tasks}", cancellationToken);
             response.EnsureSuccessStatusCode();
@@ -67,43 +67,50 @@ namespace ColonyOS.Gateway.Services
             return tasks ?? new List<TaskItem>();
         }
 
-        public async Task<TaskItem> CreateTaskAsync(TaskItem taskItem, CancellationToken cancellationToken)
+        public async Task<TaskItem> CreateTaskAsync(CreateTaskRequest request, CancellationToken cancellationToken)
         {
-            var taskRequest = new CreateTaskRequest()
-            {
-                Title = taskItem.Title,
-                Description = taskItem.Description,
-                TaskPriority = taskItem.TaskPriority,
-                TargetSubsystem = taskItem.TargetSystem,
-                TaskType = taskItem.TaskType,
-                EstimatedDurationMinutes = taskItem.EstimatedDurationMinutes,
-                SourceAlertId = taskItem.SourceAlertId
-            };
-            var response = await _httpClient.PostAsJsonAsync($"{MicroserviceConstants.Routes.Tasks}", taskRequest, cancellationToken);
+            var response = await _httpClient.PostAsJsonAsync($"{MicroserviceConstants.Routes.Tasks}", request, cancellationToken);
 
             response.EnsureSuccessStatusCode();
-            var content = await response.Content.ReadFromJsonAsync<TaskItem>(cancellationToken);
-            return content;
+            var content = await response.Content.ReadFromJsonAsync<TaskItem>(_jsonSerializerOptions, cancellationToken);
+            return content ?? throw new InvalidOperationException("Create task response was empty.");
         }
 
-        public async Task<TaskItem> UpdateTaskStatusAsync(UpdateTaskStatusRequest taskStatusRequest, CancellationToken cancellationToken)
+        public async Task<TaskItem?> UpdateTaskStatusAsync(UpdateTaskStatusRequest taskStatusRequest, CancellationToken cancellationToken)
         {
             var response = await _httpClient.PatchAsJsonAsync($"{MicroserviceConstants.Routes.Tasks}/status", taskStatusRequest, cancellationToken);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return null;
+
             response.EnsureSuccessStatusCode();
 
-            var content = await response.Content.ReadFromJsonAsync<TaskItem>(cancellationToken);
+            var content = await response.Content.ReadFromJsonAsync<TaskItem>(_jsonSerializerOptions, cancellationToken);
 
             return content;
         }
 
-        public async Task<TaskItem> AssignCrewToTaskAsync(AssignCrewToTaskRequest request, CancellationToken cancellationToken)
+        public async Task<TaskItem?> AssignCrewToTaskAsync(AssignCrewToTaskRequest request, CancellationToken cancellationToken)
         {
             var response = await _httpClient.PostAsJsonAsync($"{MicroserviceConstants.Routes.Tasks}/{request.TaskId}/assign-crew", request, cancellationToken);
+            if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
+                return null;
+
             response.EnsureSuccessStatusCode();
 
-            var content = await response.Content.ReadFromJsonAsync<TaskItem>(cancellationToken);
+            var content = await response.Content.ReadFromJsonAsync<TaskItem>(_jsonSerializerOptions, cancellationToken);
 
             return content;
+        }
+
+        public async Task<bool> ReleaseCrewFromTaskAsync(Guid taskId, CancellationToken cancellationToken)
+        {
+            var response = await _httpClient.PostAsync($"{MicroserviceConstants.Routes.Tasks}/{taskId}/release-crew", null, cancellationToken);
+
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return false;
+
+            response.EnsureSuccessStatusCode();
+            return true;
         }
 
         public async Task<bool> BeginCrewRecoveryAsync(Guid crewId, CancellationToken cancellationToken)

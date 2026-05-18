@@ -2,8 +2,8 @@
 {
     public enum TaskTypeEnum
     {
-        Repair = 1,
-        Maintenance,
-        Research
+        Maintenance = 1,
+        Investigation,
+        EmergencyResponse
     }
 }

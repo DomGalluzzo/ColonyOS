@@ -7,19 +7,19 @@ namespace ColonyOS.ColonyStateService.Controllers
     [Route("api/crew-members")]
     public class CrewMembersController : ControllerBase
     {
-        private readonly ICrewMemberService _crewMemberService;
+        private readonly IColonyStateService _colonyStateService;
 
-        public CrewMembersController(ICrewMemberService crewMemberService)
+        public CrewMembersController(IColonyStateService colonyStateService)
         {
-            _crewMemberService = crewMemberService;
+            _colonyStateService = colonyStateService;
         }
 
         [HttpPost("{crewId:guid}/begin-recovery")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult BeginRecovery(Guid crewId)
+        public async Task<IActionResult> BeginRecovery(Guid crewId, CancellationToken cancellationToken)
         {
-            var recoveryBegan = _crewMemberService.BeginRecovery(crewId);
+            var recoveryBegan = await _colonyStateService.BeginCrewRecoveryAsync(crewId, cancellationToken);
 
             if (!recoveryBegan)
                 return NotFound();

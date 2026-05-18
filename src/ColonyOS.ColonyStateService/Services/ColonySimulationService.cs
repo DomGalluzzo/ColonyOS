@@ -96,7 +96,7 @@ namespace ColonyOS.ColonyStateService.Services
             foreach (var task in activeTasks)
             {
                 var efficiency = GetAssignedCrewEfficiency(task.AssignedCrewMemberId, colonyState.CrewMembers);
-                var adjustedDelta = task.ResourceDeltaPerTick.Value * efficiency;
+                var adjustedDelta = task.ResourceDeltaPerTick.GetValueOrDefault() * efficiency;
 
                 var taskDelta = resource.ResourceType == ColonyResourceTypeEnum.Radiation
                     ? -adjustedDelta
@@ -107,7 +107,7 @@ namespace ColonyOS.ColonyStateService.Services
                     0m,
                     100m);
 
-                IncreaseAssigneCrewFatigue(task.AssignedCrewMemberId, task.Id, colonyState.CrewMembers);
+                IncreaseAssignedCrewFatigue(task.AssignedCrewMemberId, task.Id, colonyState.CrewMembers);
 
                 if (!IsResourceFullyRepaired(resource)) continue;
 
@@ -135,7 +135,7 @@ namespace ColonyOS.ColonyStateService.Services
             };
         }
 
-        private void IncreaseAssigneCrewFatigue(Guid? assignedCrewMemberId, Guid taskId, List<CrewMember> crewMembers)
+        private void IncreaseAssignedCrewFatigue(Guid? assignedCrewMemberId, Guid taskId, List<CrewMember> crewMembers)
         {
             if (!assignedCrewMemberId.HasValue) return;
 
