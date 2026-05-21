@@ -1,7 +1,17 @@
 import { Component, Input } from '@angular/core';
 import { ColonyState } from '../../shared/models/colony-state.model';
-import { ColonyResource } from '../../shared/models/colony-resource.model';
+import { ColonyResource, ColonyResourceType } from '../../shared/models/colony-resource.model';
 import { TaskStatus } from '../../shared/models/task-item.model';
+
+type ResourceGroup = {
+  label: string;
+  resources: ColonyResource[];
+};
+
+type ResourceGroupDefinition = {
+  label: string;
+  resourceTypes: ColonyResourceType[];
+};
 
 @Component({
   selector: 'app-colony-state',
@@ -12,6 +22,46 @@ export class ColonyStateComponent {
   @Input() colonyState: ColonyState;
 
   public readonly taskStatusEnum = TaskStatus;
+  private readonly resourceGroupDefinitions: ResourceGroupDefinition[] = [
+    {
+      label: 'Life Support',
+      resourceTypes: [
+        ColonyResourceType.Oxygen,
+        ColonyResourceType.Water,
+        ColonyResourceType.Food
+      ]
+    },
+    {
+      label: 'Infrastructure',
+      resourceTypes: [
+        ColonyResourceType.Power,
+        ColonyResourceType.StructuralIntegrity
+      ]
+    },
+    {
+      label: 'Crew Conditions',
+      resourceTypes: [
+        ColonyResourceType.Morale
+      ]
+    },
+    {
+      label: 'Environmental Hazards',
+      resourceTypes: [
+        ColonyResourceType.Radiation
+      ]
+    }
+  ];
+
+  public get resourceGroups(): ResourceGroup[] {
+    const resources = this.colonyState?.resources ?? [];
+
+    return this.resourceGroupDefinitions
+      .map(group => ({
+        label: group.label,
+        resources: resources.filter(resource => group.resourceTypes.includes(resource.resourceType))
+      }))
+      .filter(group => group.resources.length > 0);
+  }
 
   public isBelowMin(resource: ColonyResource): boolean {
     return resource.minThreshold !== null && resource.percentage < resource.minThreshold;
@@ -53,5 +103,13 @@ export class ColonyStateComponent {
       task.status === this.taskStatusEnum.InProgress &&
       task.assignedCrewMemberId
     ) ?? false;
+  }
+
+  public trackByResourceGroup(index: number, group: ResourceGroup): string {
+    return group.label;
+  }
+
+  public trackByResourceType(index: number, resource: ColonyResource): ColonyResourceType {
+    return resource.resourceType;
   }
 }
