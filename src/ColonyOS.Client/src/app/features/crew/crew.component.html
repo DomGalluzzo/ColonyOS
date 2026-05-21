@@ -109,25 +109,26 @@
                     </div>
                     <div *ngIf="crewMember.currentTaskId"
                         class="crew-assignment-actions__right">
-                        <ng-select
+                        <select
                             class="crew-select"
-                            [items]="availableCrewMembers"
-                            bindLabel="name"
-                            [clearable]="false"
-                            [searchable]="false"
-                            appendTo="body"
-                            placeholder="Select replacement crew"
-                            [(ngModel)]="selectedCrewByTaskId[crewMember.id]">
-
-                            <ng-template ng-option-tmp let-item="item">
-                                {{ item.name }} — Fatigue {{ item.fatigue }}%
-                            </ng-template>
-                        </ng-select>
+                            [disabled]="!availableCrewMembers.length"
+                            aria-label="Select replacement crew for reassignment"
+                            [ngModel]="selectedReplacementCrewIdByCrewId[crewMember.id] || ''"
+                            (ngModelChange)="selectedReplacementCrewIdByCrewId[crewMember.id] = $event">
+                            <option value="" disabled>
+                                Select replacement crew
+                            </option>
+                            <option
+                                *ngFor="let replacementCrewMember of availableCrewMembers; trackBy: trackByCrewMemberId"
+                                [value]="replacementCrewMember.id">
+                                {{ replacementCrewMember.name }} - Fatigue {{ replacementCrewMember.fatigue }}%
+                            </option>
+                        </select>
 
                         <button
                             type="button"
                             class="command-button command-button--secondary"
-                            [disabled]="!selectedCrewByTaskId[crewMember.id]"
+                            [disabled]="!selectedReplacementCrewIdByCrewId[crewMember.id]"
                             (click)="reassignCrew(crewMember)">
                             Reassign
                         </button>

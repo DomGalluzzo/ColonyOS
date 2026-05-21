@@ -18,7 +18,7 @@ export class CrewComponent {
   @Output() crewReassignedToTask = new EventEmitter<{ taskId: string; crewMemberId: string; }>();
 
   public recoveryStateEnum = CrewRecoveryStateEnum;
-  public selectedCrewByTaskId: Record<string, CrewMember | null> = {};
+  public selectedReplacementCrewIdByCrewId: Record<string, string> = {};
 
   get availableCrewMembers(): CrewMember[] {
     return this.crewMembers.filter(crew =>
@@ -98,16 +98,16 @@ export class CrewComponent {
   public reassignCrew(currentCrewMember: CrewMember): void {
     if (!currentCrewMember.currentTaskId) return;
 
-    const replacementCrewMember = this.selectedCrewByTaskId[currentCrewMember.id];
+    const replacementCrewMemberId = this.selectedReplacementCrewIdByCrewId[currentCrewMember.id];
 
-    if (!replacementCrewMember) return;
+    if (!replacementCrewMemberId) return;
 
     this.crewReassignedToTask.emit({
       taskId: currentCrewMember.currentTaskId,
-      crewMemberId: replacementCrewMember.id
+      crewMemberId: replacementCrewMemberId
     });
 
-    this.selectedCrewByTaskId[currentCrewMember.id] = null;
+    this.selectedReplacementCrewIdByCrewId[currentCrewMember.id] = '';
   }
 
   public releaseCrew(taskId: string): void {

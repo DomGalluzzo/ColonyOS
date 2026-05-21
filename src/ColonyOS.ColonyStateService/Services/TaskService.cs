@@ -73,9 +73,6 @@ namespace ColonyOS.ColonyStateService.Services
             if (task == null || IsTerminalStatus(task.Status))
                 return null;
 
-            if (task.AssignedCrewMemberId.HasValue)
-                ReleaseCrewFromTask(request.TaskId, crewMembers);
-
             var crewMember = crewMembers.FirstOrDefault(c => c.Id == request.CrewMemberId);
 
             if (crewMember == null)
@@ -83,6 +80,9 @@ namespace ColonyOS.ColonyStateService.Services
 
             if (!crewMember.IsAvailable || crewMember.CurrentTaskId.HasValue)
                 return null;
+
+            if (task.AssignedCrewMemberId.HasValue)
+                ReleaseCrewFromTask(request.TaskId, crewMembers);
 
             task.AssignedCrewMemberId = crewMember.Id;
             task.AssignedAtUtc = DateTime.UtcNow;
