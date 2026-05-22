@@ -1,9 +1,11 @@
-﻿using ColonyOS.ColonyStateService.Models.ColonyState;
+using ColonyOS.ColonyStateService.Models.ColonyState;
 using ColonyOS.ColonyStateService.Models.ColonyState.Resources;
 using ColonyOS.ColonyStateService.Services.Interfaces;
 using ColonyOS.Contracts.Enums.ColonyResources;
 using ColonyOS.Contracts.Mappers;
 using ColonyOS.Contracts.Models.Events;
+using ColonyOS.Contracts.Models.Requests;
+using ColonyOS.Contracts.Models.Tasks;
 
 namespace ColonyOS.ColonyStateService.Services
 {
@@ -12,19 +14,22 @@ namespace ColonyOS.ColonyStateService.Services
         private readonly IAlertsService _alertsService;
         private readonly ITaskService _taskService;
         private readonly IColonySimulationService _colonySimulationService;
+        private readonly ICrewMemberService _crewMemberService;
         private readonly IEventPublisherService _eventPublisher;
-        private readonly object _lock = new();
+        private readonly SemaphoreSlim _stateLock = new(1, 1);
 
         private ColonyState _colonyState;
 
         public ColonyStateService(IAlertsService alertsService,
             ITaskService taskService,
             IColonySimulationService colonySimulationService,
+            ICrewMemberService crewMemberService,
             IEventPublisherService eventPublisher)
         {
             _alertsService = alertsService;
             _taskService = taskService;
             _colonySimulationService = colonySimulationService;
+            _crewMemberService = crewMemberService;
             _eventPublisher = eventPublisher;
 
             _colonyState = GetHardcodedColonyState();
@@ -32,44 +37,153 @@ namespace ColonyOS.ColonyStateService.Services
 
         public async Task<ColonyState> GetCurrentStateAsync(CancellationToken cancellationToken = default)
         {
-            // Temp artificial delay
-            await Task.Delay(25, cancellationToken);
-
-            lock (_lock)
+            await _stateLock.WaitAsync(cancellationToken);
+            try
             {
                 HydrateState();
                 return _colonyState;
+            }
+            finally
+            {
+                _stateLock.Release();
+            }
+        }
+
+        public async Task<IReadOnlyList<TaskItem>> GetActiveTasksAsync(CancellationToken cancellationToken = default)
+        {
+            await _stateLock.WaitAsync(cancellationToken);
+            try
+            {
+                return _taskService.GetActiveTasks(cancellationToken);
+            }
+            finally
+            {
+                _stateLock.Release();
+            }
+        }
+
+        public async Task<TaskItem> CreateTaskAsync(CreateTaskRequest request, CancellationToken cancellationToken = default)
+        {
+            await _stateLock.WaitAsync(cancellationToken);
+            try
+            {
+                var createdTask = _taskService.CreateTask(request);
+                HydrateState();
+
+                return createdTask;
+            }
+            finally
+            {
+                _stateLock.Release();
+            }
+        }
+
+        public async Task<TaskItem?> UpdateTaskStatusAsync(UpdateTaskStatusRequest request, CancellationToken cancellationToken = default)
+        {
+            await _stateLock.WaitAsync(cancellationToken);
+            try
+            {
+                var updatedTask = _taskService.UpdateTaskStatus(request, _colonyState.CrewMembers);
+                HydrateState();
+
+                return updatedTask;
+            }
+            finally
+            {
+                _stateLock.Release();
             }
         }
 
         public async Task ProcessSimulationTick()
         {
-            ColonyState colonyStateSnaphot;
+            IReadOnlyList<ResourceThresholdBreachedEvent> thresholdEvents;
+            ColonyState colonyState;
 
-            lock (_lock)
+            await _stateLock.WaitAsync();
+            try
             {
-                _colonySimulationService.ProcessSimulationTickAsync(_colonyState).GetAwaiter().GetResult();
+                _colonySimulationService.ProcessSimulationTick(_colonyState);
                 _colonyState.LastUpdatedUtc = DateTime.UtcNow;
 
                 HydrateState();
 
-                colonyStateSnaphot = _colonyState;
+                thresholdEvents = GetResourceThresholdTransitionEvents(_colonyState);
+                colonyState = _colonyState;
+            }
+            finally
+            {
+                _stateLock.Release();
             }
 
-            await HandleResourceTransitionsAsync(colonyStateSnaphot);
+            foreach (var thresholdEvent in thresholdEvents)
+            {
+                await _eventPublisher.PublishAsync(thresholdEvent);
+            }
 
-            _alertsService.EvaluateAlerts(colonyStateSnaphot);
+            _alertsService.EvaluateAlerts(colonyState);
+        }
+
+        public async Task<TaskItem?> AssignCrewToTaskAsync(AssignCrewToTaskRequest request, CancellationToken cancellationToken = default)
+        {
+            await _stateLock.WaitAsync(cancellationToken);
+            try
+            {
+                var assignedTask = _taskService.AssignCrewToTask(request, _colonyState.CrewMembers);
+
+                HydrateState();
+
+                return assignedTask;
+            }
+            finally
+            {
+                _stateLock.Release();
+            }
+        }
+
+        public async Task<bool> ReleaseCrewFromTaskAsync(Guid taskId, CancellationToken cancellationToken = default)
+        {
+            await _stateLock.WaitAsync(cancellationToken);
+            try
+            {
+                var released = _taskService.ReleaseCrewFromTask(taskId, _colonyState.CrewMembers);
+                HydrateState();
+
+                return released;
+            }
+            finally
+            {
+                _stateLock.Release();
+            }
+        }
+
+        public async Task<bool> BeginCrewRecoveryAsync(Guid crewId, CancellationToken cancellationToken = default)
+        {
+            await _stateLock.WaitAsync(cancellationToken);
+            try
+            {
+                var recoveryBegan = _crewMemberService.BeginRecovery(crewId);
+                HydrateState();
+
+                return recoveryBegan;
+            }
+            finally
+            {
+                _stateLock.Release();
+            }
         }
 
         private void HydrateState()
         {
             _colonyState.Alerts = _alertsService.GetAll().ToList();
-            _colonyState.Tasks = _taskService.GetActiveTasks();
+            _colonyState.Tasks = _taskService.GetActiveTasks().ToList();
+            _colonyState.CrewMembers = _crewMemberService.GetAll().ToList();
         }
 
-        private async Task HandleResourceTransitionsAsync(ColonyState colonyState)
+        private static IReadOnlyList<ResourceThresholdBreachedEvent> GetResourceThresholdTransitionEvents(ColonyState colonyState)
         {
-            foreach (var resource in _colonyState.Resources)
+            var thresholdEvents = new List<ResourceThresholdBreachedEvent>();
+
+            foreach (var resource in colonyState.Resources)
             {
                 var wasBreached = resource.IsBreached;
 
@@ -82,35 +196,37 @@ namespace ColonyOS.ColonyStateService.Services
                 {
                     resource.IsBreached = true;
 
-                    await _eventPublisher.PublishAsync(new ResourceThresholdBreachedEvent
-                    {
-                        ColonyResourceType = resource.ResourceType,
-                        TargetSystem = ResourceToSystemMapper.Map(resource.ResourceType),
-                        CurrentPercentage = resource.Percentage,
-                        MinThreshold = resource.MinThreshold,
-                        MaxThreshold = resource.MaxThreshold,
-                        BreachDirection = isBelowMin
-                            ? ColonyResourceBreachDirectionEnum.BelowMinimum
-                            : ColonyResourceBreachDirectionEnum.AboveMaximum,
-                        OccurredAtUtc = DateTime.UtcNow
-                    });
+                    var direction = isBelowMin
+                        ? ColonyResourceBreachDirectionEnum.BelowMinimum
+                        : ColonyResourceBreachDirectionEnum.AboveMaximum;
+
+                    thresholdEvents.Add(BuildBreachEvent(resource, direction));
                 }
                 else if (wasBreached && !isNowBreached)
                 {
                     resource.IsBreached = false;
 
-                    await _eventPublisher.PublishAsync(new ResourceThresholdBreachedEvent
-                    {
-                        ColonyResourceType = resource.ResourceType,
-                        TargetSystem = ResourceToSystemMapper.Map(resource.ResourceType),
-                        CurrentPercentage = resource.Percentage,
-                        MinThreshold = resource.MinThreshold,
-                        MaxThreshold = resource.MaxThreshold,
-                        BreachDirection = ColonyResourceBreachDirectionEnum.Normal,
-                        OccurredAtUtc = DateTime.UtcNow
-                    });
+                    thresholdEvents.Add(BuildBreachEvent(resource, ColonyResourceBreachDirectionEnum.Normal));
                 }
             }
+
+            return thresholdEvents;
+        }
+
+        private static ResourceThresholdBreachedEvent BuildBreachEvent(
+            ColonyResource resource,
+            ColonyResourceBreachDirectionEnum direction)
+        {
+            return new ResourceThresholdBreachedEvent
+            {
+                ColonyResourceType = resource.ResourceType,
+                TargetSystem = ResourceToSystemMapper.Map(resource.ResourceType),
+                CurrentPercentage = resource.Percentage,
+                MinThreshold = resource.MinThreshold,
+                MaxThreshold = resource.MaxThreshold,
+                BreachDirection = direction,
+                OccurredAtUtc = DateTime.UtcNow
+            };
         }
 
         private ColonyState GetHardcodedColonyState()

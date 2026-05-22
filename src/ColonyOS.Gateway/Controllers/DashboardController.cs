@@ -1,5 +1,6 @@
 ﻿using ColonyOS.ColonyStateService.Models.ColonyState;
 using ColonyOS.Contracts.Models.Alerts;
+using ColonyOS.Contracts.Models.Requests;
 using ColonyOS.Contracts.Models.Tasks;
 using ColonyOS.Gateway.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -47,18 +48,63 @@ namespace ColonyOS.Gateway.Controllers
         }
 
         [HttpGet("tasks")]
-        public async Task<ActionResult<List<TaskItem>>> GetActiveTasksAsync(CancellationToken cancellationToken)
+        public async Task<ActionResult<IReadOnlyList<TaskItem>>> GetActiveTasksAsync(CancellationToken cancellationToken)
         {
             var tasks = await _colonyStateGatewayClient.GetActiveTasksAsync(cancellationToken);
             return Ok(tasks);
         }
 
         [HttpPost("tasks")]
-        public async Task<IActionResult> CreateTaskAsync(TaskItem taskItem, CancellationToken cancellationToken)
+        public async Task<ActionResult<TaskItem>> CreateTaskAsync([FromBody] CreateTaskRequest request, CancellationToken cancellationToken)
         {
-            var createdTask = await _colonyStateGatewayClient.CreateTaskAsync(taskItem, cancellationToken);
+            var createdTask = await _colonyStateGatewayClient.CreateTaskAsync(request, cancellationToken);
 
-            return Ok(createdTask);
+            return CreatedAtAction(nameof(GetActiveTasksAsync), new { id = createdTask.Id }, createdTask);
+        }
+
+        [HttpPatch("tasks/status")]
+        public async Task<ActionResult<TaskItem>> UpdateTaskStatusAsync(UpdateTaskStatusRequest taskStatusRequest, CancellationToken cancellationToken)
+        {
+            var updatedTask = await _colonyStateGatewayClient.UpdateTaskStatusAsync(taskStatusRequest, cancellationToken);
+
+            if (updatedTask is null)
+                return NotFound();
+
+            return Ok(updatedTask);
+        }
+
+        [HttpPost("tasks/{taskId:guid}/assign-crew")]
+        public async Task<ActionResult<TaskItem>> AssignCrewToTaskAsync(Guid taskId, [FromBody] AssignCrewToTaskRequest request, CancellationToken cancellationToken)
+        {
+            request.TaskId = taskId;
+            var assignedTask = await _colonyStateGatewayClient.AssignCrewToTaskAsync(request, cancellationToken);
+
+            if (assignedTask is null)
+                return BadRequest("Unable to assign crew member to task.");
+
+            return Ok(assignedTask);
+        }
+
+        [HttpPost("tasks/{taskId:guid}/release-crew")]
+        public async Task<IActionResult> ReleaseCrewFromTaskAsync(Guid taskId, CancellationToken cancellationToken)
+        {
+            var released = await _colonyStateGatewayClient.ReleaseCrewFromTaskAsync(taskId, cancellationToken);
+
+            if (!released)
+                return NotFound();
+
+            return NoContent();
+        }
+
+        [HttpPost("crew/{crewId:guid}/begin-recovery")]
+        public async Task<ActionResult<bool>> BeginCrewRecoveryAsync(Guid crewId, CancellationToken cancellationToken)
+        {
+            var recoveryBegan = await _colonyStateGatewayClient.BeginCrewRecoveryAsync(crewId, cancellationToken);
+
+            if (!recoveryBegan)
+                return NotFound();
+
+            return NoContent();
         }
     }
 }

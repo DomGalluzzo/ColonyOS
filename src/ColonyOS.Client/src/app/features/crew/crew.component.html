@@ -1,0 +1,148 @@
+<section class="crew-panel">
+    <header class="crew-panel__header">
+        <div>
+            <p class="eyebrow">CREW STATUS</p>
+            <h2>Personnel</h2>
+        </div>
+
+        <div class="crew-count">
+            {{ crewMembers.length }}
+        </div>
+    </header>
+
+    <div *ngIf="!crewMembers.length" class="empty-state">
+        <div class="empty-state__icon">✓</div>
+
+        <div>
+            <p>No crew detected</p>
+            <small>Personnel registry is currently empty.</small>
+        </div>
+    </div>
+
+    <div *ngIf="crewMembers.length" class="crew-feed">
+        <div *ngIf="selectedTaskId" class="assignment-mode-banner">
+            Select available crew for task assignment
+        </div>
+        <article
+            *ngFor="let crewMember of crewMembers; trackBy: trackByCrewMemberId"
+            class="crew-item"
+            [ngClass]="{
+                'crew-item--assigned': !crewMember.isAvailable,
+                'crew-item--fatigued': crewMember.fatigue >= 50,
+                'crew-item--critical': crewMember.fatigue >= 75,
+                'crew-item--selectable': selectedTaskId && crewMember.isAvailable,
+                'crew-item--recovering': crewMember.recoveryState === recoveryStateEnum.Recovering
+            }">
+            <div class="crew-item__signal">
+                <span></span>
+            </div>
+
+            <div class="crew-item__content">
+                <div class="crew-item__meta">
+                    <div>
+                        <h3>{{ crewMember.name }}</h3>
+                        <p>{{ getCrewRoleName(crewMember.role) }}</p>
+                    </div>
+
+                    <span
+                        class="status-chip"
+                        [ngClass]="getCrewStatusClass(crewMember)">
+                        {{ getCrewStatus(crewMember) }}
+                    </span>
+                </div>
+
+                <div class="fatigue-readout">
+                    <div class="fatigue-readout__label">
+                        <span>Fatigue</span>
+                        <strong>{{ crewMember.fatigue }}%</strong>
+                    </div>
+
+                    <div
+                        class="fatigue-bar"
+                        [ngClass]="{
+                            'fatigue-bar--recovering': crewMember.recoveryState === recoveryStateEnum.Recovering
+                        }">
+                        <div
+                            class="fatigue-bar__fill"
+                            [style.width.%]="crewMember.fatigue">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="skill-list">
+                    <span
+                        *ngFor="let skill of crewMember.skills"
+                        class="skill-chip">
+                        {{ getCrewSkillName(skill) }}
+                    </span>
+                </div>
+
+                
+
+                <div class="crew-assignment-actions">
+                    <div class="crew-assignment-actions__left">
+                        <button
+                            *ngIf="crewMember.fatigue >= 1 && crewMember.currentTaskId == null && crewMember.recoveryState != recoveryStateEnum.Recovering"
+                            type="button"
+                            class="command-button command-button--primary command-button--recovery"
+                            (click)="beginCrewRecovery(crewMember.id)">
+                            Begin Recovery
+                        </button>
+                    </div>
+
+                    <div *ngIf="selectedTaskId" class="crew-assignment-actions__right">
+                        <button
+                            type="button"
+                            class="command-button command-button--primary"
+                            *ngIf="crewMember.isAvailable"
+                            (click)="assignCrewToTask(crewMember)">
+                            Assign To Selected Task
+                        </button>
+
+                        <button
+                            type="button"
+                            class="command-button command-button--secondary"
+                            *ngIf="!crewMember.isAvailable"
+                            disabled>
+                            Crew Unavailable
+                        </button>
+                    </div>
+                    <div *ngIf="crewMember.currentTaskId"
+                        class="crew-assignment-actions__right">
+                        <select
+                            class="crew-select"
+                            [disabled]="!availableCrewMembers.length"
+                            aria-label="Select replacement crew for reassignment"
+                            [ngModel]="selectedReplacementCrewIdByCrewId[crewMember.id] || ''"
+                            (ngModelChange)="selectedReplacementCrewIdByCrewId[crewMember.id] = $event">
+                            <option value="" disabled>
+                                Select replacement crew
+                            </option>
+                            <option
+                                *ngFor="let replacementCrewMember of availableCrewMembers; trackBy: trackByCrewMemberId"
+                                [value]="replacementCrewMember.id">
+                                {{ replacementCrewMember.name }} - Fatigue {{ replacementCrewMember.fatigue }}%
+                            </option>
+                        </select>
+
+                        <button
+                            type="button"
+                            class="command-button command-button--secondary"
+                            [disabled]="!selectedReplacementCrewIdByCrewId[crewMember.id]"
+                            (click)="reassignCrew(crewMember)">
+                            Reassign
+                        </button>
+
+                        <button
+                            type="button"
+                            class="command-button command-button--danger"
+                            *ngIf="crewMember.currentTaskId"
+                            (click)="releaseCrew(crewMember.currentTaskId)">
+                            Release
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>

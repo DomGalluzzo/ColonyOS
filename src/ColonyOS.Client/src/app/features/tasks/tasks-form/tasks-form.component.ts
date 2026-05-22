@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -9,9 +9,11 @@ import {
   Validators
 } from '@angular/forms';
 import { TaskFormModel } from '../../../shared/models/task-form.model';
-import { TargetSystem, TaskModel, TaskPriority, TaskType } from '../../../shared/models/task-item.model';
+import { CreateTaskRequest, TargetSystem, TaskModel, TaskPriority, TaskType } from '../../../shared/models/task-item.model';
 import { Alert } from '../../../shared/models/alert.model';
 import { TasksService } from '../../../shared/services/tasks.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { targetSystemOptions, taskPriorityOptions, taskTypeOptions } from '../../../shared/constants/enum-display';
 
 @Component({
   selector: 'app-tasks-form',
@@ -26,30 +28,13 @@ export class TasksFormComponent implements OnInit {
   public form!: FormGroup<TaskFormModel>;
   public tasks: TaskModel[] = [];
 
-  readonly taskTypeOptions = [
-    { label: 'Maintenance', value: TaskType.Maintenance },
-    { label: 'Investigation', value: TaskType.Investigation },
-    { label: 'Emergency Response', value: TaskType.EmergencyResponse }
-  ];
-
-  readonly priorityOptions = [
-    { label: 'Low', value: TaskPriority.Low },
-    { label: 'Medium', value: TaskPriority.Medium },
-    { label: 'High', value: TaskPriority.High },
-    { label: 'Critical', value: TaskPriority.Critical }
-  ];
-
-  readonly subsystemOptions = [
-    { label: 'Oxygen', value: TargetSystem.Oxygen },
-    { label: 'Water', value: TargetSystem.Water },
-    { label: 'Power', value: TargetSystem.Power },
-    { label: 'Food', value: TargetSystem.Food },
-    { label: 'Habitat', value: TargetSystem.Habitat },
-    { label: 'Communications', value: TargetSystem.Communications }
-  ];
+  readonly taskTypeOptions = taskTypeOptions;
+  readonly priorityOptions = taskPriorityOptions;
+  readonly subsystemOptions = targetSystemOptions;
 
   constructor(private readonly fb: FormBuilder,
-    private readonly taskService: TasksService
+    private readonly taskService: TasksService,
+    private readonly destroyRef: DestroyRef
   ) {};
 
   ngOnInit(): void {
@@ -92,11 +77,11 @@ export class TasksFormComponent implements OnInit {
       return;
     }
 
-    const request = {
+    const request: CreateTaskRequest = {
       title: this.title.value,
       description: this.description.value,
       taskType: this.taskType.value,
-      targetSystem: this.targetSubsystem.value,
+      targetSubsystem: this.targetSubsystem.value,
       taskPriority: this.priority.value,
       estimatedDurationMinutes: this.estimatedDurationMinutes.value,
       sourceAlertId: this.sourceAlertId.value
@@ -105,7 +90,7 @@ export class TasksFormComponent implements OnInit {
     this.taskService.createTask(request).subscribe({
       next: createdTask => {
         this.tasks.push(createdTask);
-        this.form.reset();
+        this.form.reset(this.getDefaultFormValue());
         this.taskCreated.emit(true);
       },
       error: error => {
@@ -120,13 +105,15 @@ export class TasksFormComponent implements OnInit {
   }
 
   private initializeForm(): void {
+    const defaultValue = this.getDefaultFormValue();
+
     this.form = this.fb.group<TaskFormModel>({
-      title: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(120)]),
-      description: this.fb.nonNullable.control('', [Validators.maxLength(1000)]),
-      taskType: this.fb.nonNullable.control(TaskType.Maintenance, [Validators.required]),
-      targetSubsystem: this.fb.nonNullable.control<TargetSystem>(TargetSystem.Communications),
-      priority: this.fb.nonNullable.control(TaskPriority.Medium, [Validators.required]),
-      estimatedDurationMinutes: this.fb.nonNullable.control<number>(30, [Validators.required, Validators.min(1)]),
+      title: this.fb.nonNullable.control(defaultValue.title, [Validators.required, Validators.maxLength(120)]),
+      description: this.fb.nonNullable.control(defaultValue.description, [Validators.maxLength(1000)]),
+      taskType: this.fb.nonNullable.control(defaultValue.taskType, [Validators.required]),
+      targetSubsystem: this.fb.nonNullable.control<TargetSystem>(defaultValue.targetSubsystem),
+      priority: this.fb.nonNullable.control(defaultValue.priority, [Validators.required]),
+      estimatedDurationMinutes: this.fb.nonNullable.control<number>(defaultValue.estimatedDurationMinutes, [Validators.required, Validators.min(1)]),
       sourceAlertId: this.fb.control<string | null>(null)
     },
     {
@@ -135,17 +122,39 @@ export class TasksFormComponent implements OnInit {
   };
 
   private registerFormBehavior(): void {
-    this.taskType.valueChanges.subscribe((taskTypeValue: TaskType) => {
-      if (taskTypeValue === TaskType.EmergencyResponse) {
-        this.priority.setValue(TaskPriority.Critical);
-      }
+    this.taskType.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((taskTypeValue: TaskType) => {
+        if (taskTypeValue === TaskType.EmergencyResponse) {
+          this.priority.setValue(TaskPriority.Critical);
+        }
 
-      if (taskTypeValue !== TaskType.Maintenance) {
-        this.targetSubsystem.setValue(TargetSystem.Communications);
-      }
+        if (taskTypeValue !== TaskType.Maintenance) {
+          this.targetSubsystem.setValue(TargetSystem.Radiation);
+        }
 
-      this.form.updateValueAndValidity();
-    })
+        this.form.updateValueAndValidity();
+      })
+  }
+
+  private getDefaultFormValue(): {
+    title: string;
+    description: string;
+    taskType: TaskType;
+    targetSubsystem: TargetSystem;
+    priority: TaskPriority;
+    estimatedDurationMinutes: number;
+    sourceAlertId: string | null;
+  } {
+    return {
+      title: '',
+      description: '',
+      taskType: TaskType.Maintenance,
+      targetSubsystem: TargetSystem.Radiation,
+      priority: TaskPriority.Medium,
+      estimatedDurationMinutes: 30,
+      sourceAlertId: null
+    };
   }
 
   private maintenanceRequiresSubsystemValidator(): ValidatorFn {
