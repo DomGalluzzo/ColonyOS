@@ -5,6 +5,7 @@ using ColonyOS.Contracts.Enums.ColonyResources;
 using ColonyOS.Contracts.Enums.Crew;
 using ColonyOS.Contracts.Enums.Tasks;
 using ColonyOS.Contracts.Models.Crew;
+using ColonyOS.Contracts.Models.Tasks;
 
 namespace ColonyOS.ColonyStateService.Services
 {
@@ -98,6 +99,35 @@ namespace ColonyOS.ColonyStateService.Services
                 var efficiency = GetAssignedCrewEfficiency(task.AssignedCrewMemberId, colonyState.CrewMembers);
                 var adjustedDelta = task.ResourceDeltaPerTick.GetValueOrDefault() * efficiency;
 
+                if (!task.StartingResourcePercentage.HasValue)
+                    task.StartingResourcePercentage = resource.Percentage;
+
+                if (!task.TargetResourcePercentage.HasValue)
+                    task.TargetResourcePercentage = resource.ResourceType == ColonyResourceTypeEnum.Radiation
+                        ? 0m
+                        : 100m;
+
+                if (adjustedDelta <= 0)
+                    continue;
+
+                var targetPercentage = resource.ResourceType == ColonyResourceTypeEnum.Radiation
+                    ? 0m
+                    : 100m;
+
+                var remainingPercentage = resource.ResourceType == ColonyResourceTypeEnum.Radiation
+                    ? resource.Percentage
+                    : 100m - resource.Percentage;
+
+                var ticksRemaining = remainingPercentage / adjustedDelta;
+
+                var ticksPerMinute = 60m / (decimal)resource.ResourceDynamics.TickInterval.TotalSeconds;
+
+                var estimatedMinutesRemaining = ticksRemaining / ticksPerMinute;
+
+                task.EstimatedTimeRemainingMinutes = Math.Max(
+                    0,
+                    (int)Math.Ceiling(estimatedMinutesRemaining));
+
                 var taskDelta = resource.ResourceType == ColonyResourceTypeEnum.Radiation
                     ? -adjustedDelta
                     : adjustedDelta;
@@ -107,11 +137,15 @@ namespace ColonyOS.ColonyStateService.Services
                     0m,
                     100m);
 
+                task.ProgressPercentage = CalculateTaskProgressPercentage(task, resource);
                 IncreaseAssignedCrewFatigue(task.AssignedCrewMemberId, task.Id, colonyState.CrewMembers);
 
                 if (!IsResourceFullyRepaired(resource)) continue;
 
                 resource.Percentage = GetFullyRepairedPercentage(resource);
+                task.EstimatedTimeRemainingMinutes = 0;
+                task.ProgressPercentage = 0;
+                task.StartingResourcePercentage = null;
                 _taskService.CompleteTask(task.Id, colonyState.CrewMembers);
             }
         }
@@ -161,6 +195,33 @@ namespace ColonyOS.ColonyStateService.Services
             return resource.ResourceType == ColonyResourceTypeEnum.Radiation
                 ? 0m
                 : 100m;
+        }
+
+        private static decimal CalculateTaskProgressPercentage(TaskItem task, ColonyResource resource)
+        {
+            if (!task.StartingResourcePercentage.HasValue || !task.TargetResourcePercentage.HasValue)
+            {
+                return task.ProgressPercentage;
+            }
+
+            var start = task.StartingResourcePercentage.Value;
+            var target = task.TargetResourcePercentage.Value;
+
+            var totalWork = Math.Abs(target - start);
+
+            if (totalWork <= 0)
+            {
+                return 100m;
+            }
+
+            var completedWork = Math.Abs(resource.Percentage - start);
+
+            return Math.Round(
+                Math.Clamp(
+                    completedWork / totalWork * 100m,
+                    0m,
+                    100m),
+                2);
         }
     }
 }
