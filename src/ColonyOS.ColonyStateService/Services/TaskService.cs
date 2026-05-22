@@ -1,22 +1,18 @@
-﻿using System.Threading.Tasks;
-using ColonyOS.ColonyStateService.Models.Requests;
 using ColonyOS.ColonyStateService.Services.Interfaces;
 using ColonyOS.Contracts.Enums.Target;
 using ColonyOS.Contracts.Enums.Tasks;
 using ColonyOS.Contracts.Mappers;
+using ColonyOS.Contracts.Models.Crew;
+using ColonyOS.Contracts.Models.Requests;
 using ColonyOS.Contracts.Models.Tasks;
 
 namespace ColonyOS.ColonyStateService.Services
 {
     public class TaskService : ITaskService
     {
-        private readonly List<TaskItem> _tasks = new List<TaskItem>();
-        public TaskService()
-        {
-
-        }
-
-        public List<TaskItem> GetActiveTasks(CancellationToken cancellationToken = default)
+        private readonly List<TaskItem> _tasks = new();
+        
+        public IReadOnlyList<TaskItem> GetActiveTasks(CancellationToken cancellationToken = default)
         {
             return _tasks
                 .OrderByDescending(t => t.TaskPriority)
@@ -24,21 +20,21 @@ namespace ColonyOS.ColonyStateService.Services
                 .ToList();
         }
 
-        public async Task<bool> TaskExistsForSystemAsync(TargetSystemEnum targetSystem)
+        public bool TaskExistsForSystem(TargetSystemEnum targetSystem)
         {
-            var activeTasks = GetActiveTasks();
-
-            return activeTasks.Any(t => t.TargetSystem == targetSystem &&
-                (t.Status != TaskStatusEnum.InProgress || t.Status != TaskStatusEnum.InProgress));
+            return _tasks.Any(t => t.TargetSystem == targetSystem && IsOpenStatus(t.Status));
         }
 
-        public async Task<TaskItem> CreateTaskAsync(CreateTaskRequest request, CancellationToken cancellationToken = default)
+        public TaskItem CreateTask(CreateTaskRequest request)
         {
+            if (!request.TargetSubsystem.HasValue)
+                throw new ArgumentException("Target subsystem is required.", nameof(request));
+
             var newTask = new TaskItem()
             {
                 Id = Guid.NewGuid(),
                 Title = request.Title,
-                Description = request.Description,
+                Description = request.Description ?? string.Empty,
                 TargetSystem = request.TargetSubsystem,
                 TaskPriority = request.TaskPriority,
                 TaskType = request.TaskType,
@@ -54,16 +50,109 @@ namespace ColonyOS.ColonyStateService.Services
             return newTask;
         }
 
-        public async Task<TaskItem?> UpdateTaskStatusAsync(UpdateTaskStatusRequest taskStatusRequest, CancellationToken cancellationToken = default)
+        public TaskItem? UpdateTaskStatus(UpdateTaskStatusRequest taskStatusRequest, List<CrewMember> crewMembers)
         {
-            var existingTaskIds = _tasks.Select(t => t.Id);
-            if (!existingTaskIds.Contains(taskStatusRequest.TaskId))
-                return null;
+            var existingTask = FindTask(taskStatusRequest.TaskId);
+            if (existingTask is null) return null;
 
-            var existingTask = _tasks.First(t => t.Id == taskStatusRequest.TaskId);
             existingTask.Status = taskStatusRequest.Status;
 
+            if (taskStatusRequest.Status == TaskStatusEnum.InProgress)
+                existingTask.StartedAtUtc ??= DateTime.UtcNow;
+
+            if (IsTerminalStatus(taskStatusRequest.Status))
+                ReleaseAssignedCrew(existingTask, crewMembers);
+
             return existingTask;
+        }
+
+        public TaskItem? AssignCrewToTask(AssignCrewToTaskRequest request, List<CrewMember> crewMembers)
+        {
+            var task = FindTask(request.TaskId);
+
+            if (task == null || IsTerminalStatus(task.Status))
+                return null;
+
+            var crewMember = crewMembers.FirstOrDefault(c => c.Id == request.CrewMemberId);
+
+            if (crewMember == null)
+                return null;
+
+            if (!crewMember.IsAvailable || crewMember.CurrentTaskId.HasValue)
+                return null;
+
+            if (task.AssignedCrewMemberId.HasValue)
+                ReleaseCrewFromTask(request.TaskId, crewMembers);
+
+            task.AssignedCrewMemberId = crewMember.Id;
+            task.AssignedAtUtc = DateTime.UtcNow;
+            task.Status = TaskStatusEnum.Assigned;
+
+            crewMember.IsAvailable = false;
+            crewMember.CurrentTaskId = task.Id;
+
+            return task;
+        }
+
+        public TaskItem? CompleteTask(Guid taskId, List<CrewMember> crewMembers)
+        {
+            var task = FindTask(taskId);
+            if (task == null) return null;
+
+            task.Status = TaskStatusEnum.Completed;
+            task.CompletedAtUtc = DateTime.UtcNow;
+
+            ReleaseAssignedCrew(task, crewMembers);
+
+            return task;
+        }
+
+        public bool ReleaseCrewFromTask(Guid taskId, List<CrewMember> crewMembers)
+        {
+            var task = FindTask(taskId);
+
+            if (task == null) return false;
+            if (!task.AssignedCrewMemberId.HasValue) return false;
+
+            ReleaseAssignedCrew(task, crewMembers);
+
+            if (!IsTerminalStatus(task.Status))
+                task.Status = TaskStatusEnum.Pending;
+
+            task.AssignedAtUtc = null;
+            task.StartedAtUtc = null;
+
+            return true;
+        }
+
+        private TaskItem? FindTask(Guid taskId)
+        {
+            return _tasks.FirstOrDefault(task => task.Id == taskId);
+        }
+
+        private static void ReleaseAssignedCrew(TaskItem task, List<CrewMember> crewMembers)
+        {
+            if (!task.AssignedCrewMemberId.HasValue) return;
+
+            var crewMember = crewMembers.FirstOrDefault(crew => crew.Id == task.AssignedCrewMemberId.Value);
+
+            if (crewMember != null)
+            {
+                crewMember.IsAvailable = true;
+                crewMember.CurrentTaskId = null;
+            }
+
+            task.AssignedCrewMemberId = null;
+        }
+
+        private static bool IsOpenStatus(TaskStatusEnum status)
+        {
+            return status is TaskStatusEnum.InProgress or TaskStatusEnum.Pending or TaskStatusEnum.Assigned;
+        }
+
+        private static bool IsTerminalStatus(TaskStatusEnum status)
+        {
+            return status is TaskStatusEnum.Completed or TaskStatusEnum.Cancelled or TaskStatusEnum.Failed;
         }
     }
 }

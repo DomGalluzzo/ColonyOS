@@ -1,9 +1,10 @@
 export interface ColonyResource {
-    colonyResourceType: ColonyResourceType;
+    resourceType: ColonyResourceType;
     title: string;
     percentage: number,
-    minThreshold: number;
-    maxThreshold: number;
+    minThreshold: number | null;
+    maxThreshold: number | null;
+    isBreached: boolean;
 }
 
 export enum ColonyResourceType {
