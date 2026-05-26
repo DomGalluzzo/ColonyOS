@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, ViewChild } from '@angular/core';
 
 import { DashboardApiService } from '../../core/services/dashboard-api.service';
 import { ColonyState } from '../../shared/models/colony-state.model';
@@ -23,6 +23,9 @@ export class DashboardComponent implements OnInit {
   public errorMessage: HttpErrorResponse | null = null;
   public selectedAlert: Alert | null = null;
   public selectedTaskId: string | null = null;
+
+  @ViewChild('crewStatusElement') crewStatusElement!: ElementRef;
+  @ViewChild('taskQueueElement') taskQueueElement!: ElementRef;
 
   constructor(
     private readonly dashboardApiService: DashboardApiService,
@@ -80,6 +83,7 @@ export class DashboardComponent implements OnInit {
 
   public selectTaskForAssignment(taskId: string): void {
     this.selectedTaskId = taskId;
+    this.scrollToElement(this.crewStatusElement);
   }
 
   public assignCrewToTask(crewMemberId: string): void {
@@ -93,6 +97,7 @@ export class DashboardComponent implements OnInit {
   }
 
   private assignCrew(taskId: string, crewMemberId: string): void {
+    this.scrollToElement(this.taskQueueElement);
     this.tasksService.assignCrewToTask({
       taskId,
       crewMemberId
@@ -144,6 +149,14 @@ export class DashboardComponent implements OnInit {
         this.isLoading = false;
       }
     })
+  }
+
+  private scrollToElement(element: ElementRef): void {
+    element.nativeElement.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+      inline: 'nearest'
+    });
   }
 
 }

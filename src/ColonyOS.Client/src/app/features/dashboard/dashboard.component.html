@@ -30,15 +30,17 @@
             <app-colony-state
                 [colonyState]="colonyState">
             </app-colony-state>
-            <app-crew
-                [crewMembers]="colonyState.crewMembers"
-                [selectedTaskId]="selectedTaskId"
-                [tasks]="colonyState.tasks"
-                (crewAssignedToTask)="assignCrewToTask($event)"
-                (crewRecoveryStarted)="startCrewRecovery($event)"
-                (releaseCrewMemberClicked)="releaseCrewMemberFromTask($event)"
-                (crewReassignedToTask)="reassignCrewToTask($event)">
-            </app-crew>
+            <div #crewStatusElement>
+                <app-crew 
+                    [crewMembers]="colonyState.crewMembers"
+                    [selectedTaskId]="selectedTaskId"
+                    [tasks]="colonyState.tasks"
+                    (crewAssignedToTask)="assignCrewToTask($event)"
+                    (crewRecoveryStarted)="startCrewRecovery($event)"
+                    (releaseCrewMemberClicked)="releaseCrewMemberFromTask($event)"
+                    (crewReassignedToTask)="reassignCrewToTask($event)">
+                </app-crew>
+            </div>
         </section>
 
         <section class="command-grid__side">
@@ -46,12 +48,13 @@
                 [alerts]="colonyState.alerts"
                 (alertAcknowledged)="acknowledgeAlertClicked($event)">
             </app-alerts>
-            <app-tasks
-                [tasks]="colonyState.tasks"
-                (taskBeginClicked)="beginTask($event)"
-                (taskAssignClicked)="selectTaskForAssignment($event)">
-            </app-tasks>
-            
+            <div #taskQueueElement>
+                <app-tasks
+                    [tasks]="colonyState.tasks"
+                    (taskBeginClicked)="beginTask($event)"
+                    (taskAssignClicked)="selectTaskForAssignment($event)">
+                </app-tasks>
+            </div>
         </section>
     </main>
 </div>
