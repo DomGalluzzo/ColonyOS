@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ColonyState } from '../../shared/models/colony-state.model';
 import { ColonyResource, ColonyResourceType } from '../../shared/models/colony-resource.model';
-import { TaskStatus } from '../../shared/models/task-item.model';
+import { TaskModel, TaskStatus } from '../../shared/models/task-item.model';
 
 type ResourceGroup = {
   label: string;
@@ -111,5 +111,12 @@ export class ColonyStateComponent {
 
   public trackByResourceType(index: number, resource: ColonyResource): ColonyResourceType {
     return resource.resourceType;
+  }
+
+  public getRelatedTask(resource: ColonyResource): TaskModel | void {
+    var task = this.colonyState.tasks.find(task => task.resourceType === resource.resourceType && task.status === this.taskStatusEnum.InProgress);
+    if (!task) return;
+
+    return task;
   }
 }

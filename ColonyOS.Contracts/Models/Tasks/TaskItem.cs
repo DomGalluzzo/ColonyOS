@@ -16,7 +16,7 @@ namespace ColonyOS.Contracts.Models.Tasks
         public decimal? ResourceDeltaPerTick { get; set; }
         public TaskPriorityEnum TaskPriority { get; set; }
         public TaskStatusEnum Status { get; set; }
-        public int EstimatedDurationMinutes { get; set; }
+        public int EstimatedTimeRemainingMinutes { get; set; }
         public DateTime CreatedAtUtc { get; set; }
         public DateTime? StartedAtUtc { get; set; }
         public DateTime? CompletedAtUtc { get; set; }
@@ -24,5 +24,7 @@ namespace ColonyOS.Contracts.Models.Tasks
         public Guid? SourceAlertId { get; set; }
         public Guid? AssignedCrewMemberId { get; set; }
         public decimal ProgressPercentage { get; set; }
+        public decimal? StartingResourcePercentage { get; set; }
+        public decimal? TargetResourcePercentage { get; set; }
     }
 }

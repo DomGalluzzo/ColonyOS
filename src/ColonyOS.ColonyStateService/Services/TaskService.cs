@@ -41,7 +41,7 @@ namespace ColonyOS.ColonyStateService.Services
                 ResourceType = SystemToResourceMapper.Map(request.TargetSubsystem.Value),
                 ResourceDeltaPerTick = 2m,
                 Status = TaskStatusEnum.Pending,
-                EstimatedDurationMinutes = request.EstimatedDurationMinutes,
+                ProgressPercentage = 0m,
                 CreatedAtUtc = DateTime.UtcNow
             };
 

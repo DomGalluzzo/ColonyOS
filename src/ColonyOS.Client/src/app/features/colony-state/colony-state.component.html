@@ -36,16 +36,26 @@
                             <ng-container *ngIf="getResourceStatus(resource) === 'critical-high'">HIGH</ng-container>
                             <ng-container *ngIf="getResourceStatus(resource) === 'warning-high'">NEAR HIGH</ng-container>
                         </span>
-                        <span
-                            class="resource-status resource-status--recovering"
-                            *ngIf="isResourceBeingRepaired(resource)">
-                            REPAIRING
-                        </span>
+                        <ng-container *ngIf="isResourceBeingRepaired(resource)">
+                            <span class="resource-status resource-status--recovering">
+                                REPAIRING
+                            </span>
+                        </ng-container>
                     </div>
 
-                    <div class="resource-reading">
-                        <span class="resource-reading__value">{{ resource.percentage }}</span>
-                        <span class="resource-reading__unit">%</span>
+                    <div class="resource-reading d-flex row">
+                        <div class="col-6">
+                            <span class="resource-reading__value">{{ resource.percentage }}</span>
+                            <span class="resource-reading__unit">%</span>
+                        </div>
+                        <div *ngIf="isResourceBeingRepaired(resource)" class="d-flex col-6 flex-column justify-content-start">
+                            <div class="resource-thresholds mb-0 pb-0">PROGRESS:
+                                <span class="resource-reading__value" style="font-size: 0.7rem">{{ getRelatedTask(resource)?.progressPercentage }}%</span>
+                            </div>
+                            <div class="resource-thresholds mb-0 pb-0">EST. TIME REMAINING:
+                                <span class="resource-reading__value" style="font-size: 0.7rem"> {{ getRelatedTask(resource)?.estimatedTimeRemainingMinutes }}  MIN.</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div

@@ -283,6 +283,26 @@
     gap: 6px;
     color: #00ffa6;
 }
+.command-button--pulse {
+    animation: pulse-warning 1.5s infinite;
+}
+
+@keyframes pulse-warning {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 255, 166, 0.7);
+    }
+
+    50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 18px 4px rgba(0, 255, 166, 0.9);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(0, 255, 166, 0.7);
+    }
+}
 
 @keyframes task-active-blink {
     0%,
