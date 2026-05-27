@@ -1,3 +1,4 @@
+using ColonyOS.ColonyStateService.Rules.Interfaces;
 using ColonyOS.ColonyStateService.Services.Interfaces;
 using ColonyOS.Contracts.Enums.Target;
 using ColonyOS.Contracts.Enums.Tasks;
@@ -10,7 +11,13 @@ namespace ColonyOS.ColonyStateService.Services
 {
     public class TaskService : ITaskService
     {
+        private readonly IEnumerable<ICrewAssignmentRule> _crewAssignmentRules;
         private readonly List<TaskItem> _tasks = new();
+
+        public TaskService(IEnumerable<ICrewAssignmentRule> crewAssignmentRules)
+        {
+            _crewAssignmentRules = crewAssignmentRules;
+        }
         
         public IReadOnlyList<TaskItem> GetActiveTasks(CancellationToken cancellationToken = default)
         {
@@ -78,7 +85,7 @@ namespace ColonyOS.ColonyStateService.Services
             if (crewMember == null)
                 return null;
 
-            if (!crewMember.IsAvailable || crewMember.CurrentTaskId.HasValue)
+            if (_crewAssignmentRules.Any(rule => !rule.CanAssign(task, crewMember)))
                 return null;
 
             if (task.AssignedCrewMemberId.HasValue)

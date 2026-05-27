@@ -1,3 +1,5 @@
+using ColonyOS.ColonyStateService.Rules;
+using ColonyOS.ColonyStateService.Rules.Interfaces;
 using ColonyOS.ColonyStateService.Services;
 using ColonyOS.ColonyStateService.Services.Interfaces;
 using ColonyOS.ColonyStateService.Workers;
@@ -16,6 +18,7 @@ builder.Services.AddSingleton<ITaskService, TaskService>();
 builder.Services.AddSingleton<ICrewMemberService, CrewMemberService>();
 builder.Services.AddSingleton<IResourceThresholdBreachTaskHandler, ResourceThresholdBreachTaskHandler>();
 builder.Services.AddSingleton<IEventPublisherService, EventPublisherService>();
+builder.Services.AddSingleton<ICrewAssignmentRule, CrewMustBeAvailableRule>();
 
 var app = builder.Build();
 
