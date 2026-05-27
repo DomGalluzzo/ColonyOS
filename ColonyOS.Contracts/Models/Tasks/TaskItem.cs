@@ -1,4 +1,5 @@
 ﻿using ColonyOS.Contracts.Enums.ColonyResources;
+using ColonyOS.Contracts.Enums.Crew;
 using ColonyOS.Contracts.Enums.Target;
 using ColonyOS.Contracts.Enums.Task;
 using ColonyOS.Contracts.Enums.Tasks;
@@ -26,5 +27,6 @@ namespace ColonyOS.Contracts.Models.Tasks
         public decimal ProgressPercentage { get; set; }
         public decimal? StartingResourcePercentage { get; set; }
         public decimal? TargetResourcePercentage { get; set; }
+        public List<CrewSkillEnum>? RequiredSkills { get; set; }
     }
 }

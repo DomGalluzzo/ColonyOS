@@ -37,6 +37,9 @@ namespace ColonyOS.ColonyStateService.Services
             if (!request.TargetSubsystem.HasValue)
                 throw new ArgumentException("Target subsystem is required.", nameof(request));
 
+            var resourceType = SystemToResourceMapper.Map(request.TargetSubsystem.Value);
+            var requiredSkills = ResourceToCrewSkillMapper.Map(resourceType).ToList();
+
             var newTask = new TaskItem()
             {
                 Id = Guid.NewGuid(),
@@ -45,7 +48,8 @@ namespace ColonyOS.ColonyStateService.Services
                 TargetSystem = request.TargetSubsystem,
                 TaskPriority = request.TaskPriority,
                 TaskType = request.TaskType,
-                ResourceType = SystemToResourceMapper.Map(request.TargetSubsystem.Value),
+                ResourceType = resourceType,
+                RequiredSkills = requiredSkills,
                 ResourceDeltaPerTick = 2m,
                 Status = TaskStatusEnum.Pending,
                 ProgressPercentage = 0m,

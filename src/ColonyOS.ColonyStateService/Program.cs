@@ -19,6 +19,7 @@ builder.Services.AddSingleton<ICrewMemberService, CrewMemberService>();
 builder.Services.AddSingleton<IResourceThresholdBreachTaskHandler, ResourceThresholdBreachTaskHandler>();
 builder.Services.AddSingleton<IEventPublisherService, EventPublisherService>();
 builder.Services.AddSingleton<ICrewAssignmentRule, CrewMustBeAvailableRule>();
+builder.Services.AddSingleton<ICrewAssignmentRule, CrewMustHaveRequiredSkillRule>();
 
 var app = builder.Build();
 
