@@ -40,12 +40,13 @@ export interface TaskModel {
   resourceType: ColonyResourceType;
   taskPriority: TaskPriority;
   status: TaskStatus;
-  estimatedDurationMinutes: number;
+  estimatedTimeRemainingMinutes: number;
   createdAtUtc: string;
   startedAtUtc?: string | null;
   completedAtUtc?: string | null;
   sourceAlertId?: string | null;
   assignedCrewMemberId?: string | null;
+  progressPercentage?: number | null;
 }
 
 export interface CreateTaskRequest {

@@ -75,6 +75,7 @@
                         *ngIf="task.status === taskStatus.Assigned"
                         type="button"
                         class="command-button command-button--start"
+                        [class.command-button--pulse]="task.status === taskStatus.Assigned"
                         (click)="beginTask(task)">
                         Start Repair
                     </button>
