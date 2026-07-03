@@ -4,11 +4,11 @@ using ColonyOS.Shared.Models.Crew;
 
 namespace ColonyOS.Server.Services
 {
-    public class CrewMemberService : ICrewMemberService
+    public class CrewService : ICrewService
     {
         private List<CrewMember> _crewMembers;
 
-        public CrewMemberService()
+        public CrewService()
         {
             _crewMembers = GetInitialCrewMemberState();
         }

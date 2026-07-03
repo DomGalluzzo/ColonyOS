@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ColonyOS.Server.Controllers
 {
     [ApiController]
-    [Route("api/alerts")]
+    [Route("api/[controller]")]
     public class AlertsController : ControllerBase
     {
         private readonly IAlertsService _alertService;

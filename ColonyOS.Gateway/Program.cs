@@ -1,5 +1,4 @@
 using ColonyOS.Server.Hubs;
-using ColonyOS.Server.Constants;
 using ColonyOS.Server.Services;
 using ColonyOS.Server.Workers;
 using ColonyOS.Server.Services.Interfaces;
@@ -20,16 +19,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-var colonyStateBaseUrl =
-    builder.Configuration[$"Services:{MicroserviceConstants.Services.ColonyState}:BaseUrl"]
-    ?? throw new InvalidOperationException(
-        $"Configuration value Services:{MicroserviceConstants.Services.ColonyState}:BaseUrl is required.");
-
-builder.Services.AddHttpClient<IColonyStateGatewayClient, ColonyStateGatewayClient>(client =>
-{
-    client.BaseAddress = new Uri(colonyStateBaseUrl);
-});
-
 builder.Services.AddHostedService<ColonyDashboardBroadcastWorker>();
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
@@ -38,7 +27,7 @@ builder.Services.AddSingleton<IColonyStateService, ColonyStateService>();
 builder.Services.AddSingleton<IColonySimulationService, ColonySimulationService>();
 builder.Services.AddHostedService<ColonySimulationWorker>();
 builder.Services.AddSingleton<ITaskService, TaskService>();
-builder.Services.AddSingleton<ICrewMemberService, CrewMemberService>();
+builder.Services.AddSingleton<ICrewService, CrewService>();
 builder.Services.AddSingleton<IResourceThresholdBreachTaskHandler, ResourceThresholdBreachTaskHandler>();
 builder.Services.AddSingleton<IEventPublisherService, EventPublisherService>();
 

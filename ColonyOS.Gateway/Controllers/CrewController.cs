@@ -4,12 +4,12 @@ using ColonyOS.Server.Services.Interfaces;
 namespace ColonyOS.Server.Controllers
 {
     [ApiController]
-    [Route("api/crew-members")]
-    public class CrewMembersController : ControllerBase
+    [Route("api/[controller]")]
+    public class CrewController : ControllerBase
     {
         private readonly IColonyStateService _colonyStateService;
 
-        public CrewMembersController(IColonyStateService colonyStateService)
+        public CrewController(IColonyStateService colonyStateService)
         {
             _colonyStateService = colonyStateService;
         }

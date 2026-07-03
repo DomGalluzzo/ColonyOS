@@ -1,20 +1,20 @@
 ﻿using ColonyOS.Server.Hubs;
-using ColonyOS.Server.Services;
+using ColonyOS.Server.Services.Interfaces;
 using Microsoft.AspNetCore.SignalR;
 
 namespace ColonyOS.Server.Workers
 {
     public class ColonyDashboardBroadcastWorker : BackgroundService
     {
-        private readonly IColonyStateGatewayClient _colonyStateGatewayClient;
+        private readonly IColonyStateService _colonyStateService;
         private readonly IHubContext<ColonyDashboardHub> _hubContext;
         private readonly ILogger<ColonyDashboardBroadcastWorker> _logger;
 
-        public ColonyDashboardBroadcastWorker(IColonyStateGatewayClient colonyStateGatewayClient,
+        public ColonyDashboardBroadcastWorker(IColonyStateService colonyStateService,
             IHubContext<ColonyDashboardHub> hubContext,
             ILogger<ColonyDashboardBroadcastWorker> logger)
         {
-            _colonyStateGatewayClient = colonyStateGatewayClient;
+            _colonyStateService = colonyStateService;
             _hubContext = hubContext;
             _logger = logger;
         }
@@ -27,7 +27,7 @@ namespace ColonyOS.Server.Workers
             {
                 try
                 {
-                    var state = await _colonyStateGatewayClient.GetCurrentStateAsync(cancellationToken);
+                    var state = await _colonyStateService.GetCurrentStateAsync(cancellationToken);
 
                     await _hubContext.Clients.All.SendAsync(
                         "ColonyStateUpdated",

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ColonyOS.Server.Controllers
 {
     [ApiController]
-    [Route("api/tasks")]
+    [Route("api/[controller]")]
     public class TasksController : ControllerBase
     {
         private readonly IColonyStateService _colonyStateService;

@@ -14,7 +14,7 @@ namespace ColonyOS.Server.Services
         private readonly IAlertsService _alertsService;
         private readonly ITaskService _taskService;
         private readonly IColonySimulationService _colonySimulationService;
-        private readonly ICrewMemberService _crewMemberService;
+        private readonly ICrewService _crewMemberService;
         private readonly IEventPublisherService _eventPublisher;
         private readonly SemaphoreSlim _stateLock = new(1, 1);
 
@@ -23,7 +23,7 @@ namespace ColonyOS.Server.Services
         public ColonyStateService(IAlertsService alertsService,
             ITaskService taskService,
             IColonySimulationService colonySimulationService,
-            ICrewMemberService crewMemberService,
+            ICrewService crewMemberService,
             IEventPublisherService eventPublisher)
         {
             _alertsService = alertsService;

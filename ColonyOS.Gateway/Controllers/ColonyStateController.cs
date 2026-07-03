@@ -5,7 +5,7 @@ using ColonyOS.Server.Models.ColonyState;
 namespace ColonyOS.Server.Controllers
 {
     [ApiController]
-    [Route("api/colony-state")]
+    [Route("api/[controller]")]
     public class ColonyStateController : ControllerBase
     {
 
