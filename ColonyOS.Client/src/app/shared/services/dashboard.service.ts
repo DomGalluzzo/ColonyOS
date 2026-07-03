@@ -11,6 +11,6 @@ export class DashboardService {
     private http = inject(HttpClient);
 
     getState(): Observable<ColonyState> {
-        return this.http.get<ColonyState>(apiRoutes.dashboard.state);
+        return this.http.get<ColonyState>(apiRoutes.state);
     }
 }

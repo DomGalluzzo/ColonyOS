@@ -9,7 +9,7 @@ import { apiRoutes } from '../constants/api-routes';
 })
 export class AlertService {
     private http = inject(HttpClient);
-    private baseUrl = apiRoutes.dashboard.alerts;
+    private baseUrl = apiRoutes.alerts;
 
     getAlerts(): Observable<Alert[]> {
         return this.http.get<Alert[]>(this.baseUrl);

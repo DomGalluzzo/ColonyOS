@@ -6,9 +6,9 @@ import { apiRoutes } from '../constants/api-routes';
 @Injectable({
   providedIn: 'root'
 })
-export class CrewMemberService {
+export class CrewService {
     private http = inject(HttpClient);
-    private baseUrl = apiRoutes.dashboard.crew;
+    private baseUrl = apiRoutes.crew;
 
     public beginCrewRecovery(crewId: string): Observable<void> {
         return this.http.post<void>(`${this.baseUrl}/${crewId}/begin-recovery`, {});

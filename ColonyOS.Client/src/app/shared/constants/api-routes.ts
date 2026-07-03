@@ -1,10 +1,9 @@
-const dashboardBase = '/api/dashboard';
+const apiBase = '/api';
 
 export const apiRoutes = {
-  dashboard: {
-    state: `${dashboardBase}/state`,
-    alerts: `${dashboardBase}/alerts`,
-    tasks: `${dashboardBase}/tasks`,
-    crew: `${dashboardBase}/crew`
-  }
+    dashboard: `${apiBase}/dashboard`,
+    state: `${apiBase}/state`,
+    alerts: `${apiBase}/alerts`,
+    tasks: `${apiBase}/tasks`,
+    crew: `${apiBase}/crew`
 } as const;

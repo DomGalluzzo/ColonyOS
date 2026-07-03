@@ -9,7 +9,7 @@ import { apiRoutes } from "../constants/api-routes";
 })
 export class TasksService {
     private http = inject(HttpClient);
-    private baseUrl = apiRoutes.dashboard.tasks;
+    private baseUrl = apiRoutes.tasks;
 
     public getActiveTasks(): Observable<TaskModel[]> {
         return this.http.get<TaskModel[]>(`${this.baseUrl}`);

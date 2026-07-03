@@ -9,7 +9,7 @@ import { TasksService } from '../../shared/services/tasks.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ColonyDashboardRealtimeService } from '../../shared/services/colony-dashboard-realtime.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CrewMemberService } from '../../shared/services/crew-member.service';
+import { CrewService } from '../../shared/services/crew.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -31,7 +31,7 @@ export class DashboardComponent implements OnInit {
     private readonly dashboardApiService: DashboardApiService,
     private readonly alertService: AlertService,
     private readonly tasksService: TasksService,
-    private readonly crewMemberService: CrewMemberService,
+    private readonly crewService: CrewService,
     private readonly realtimeDashboardService: ColonyDashboardRealtimeService,
     private readonly destroyRef: DestroyRef
   ) {}
@@ -113,7 +113,7 @@ export class DashboardComponent implements OnInit {
   }
 
   public startCrewRecovery(crewMemberId: string): void {
-    this.crewMemberService.beginCrewRecovery(crewMemberId).subscribe({
+    this.crewService.beginCrewRecovery(crewMemberId).subscribe({
       next: () => {
         this.loadInitialDashboard();
       },
