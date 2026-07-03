@@ -1,7 +1,7 @@
-using ColonyOS.ColonyStateService.Models.ColonyState;
+using ColonyOS.Server.Models.ColonyState;
 using ColonyOS.Shared.Models.Alerts;
 
-namespace ColonyOS.ColonyStateService.Services.Interfaces
+namespace ColonyOS.Server.Services.Interfaces
 {
     public interface IAlertsService
     {

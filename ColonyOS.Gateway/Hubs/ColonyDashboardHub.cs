@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 
-namespace ColonyOS.Gateway.Hubs
+namespace ColonyOS.Server.Hubs
 {
     public class ColonyDashboardHub : Hub
     {

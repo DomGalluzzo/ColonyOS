@@ -1,6 +1,6 @@
-﻿using ColonyOS.ColonyStateService.Services.Interfaces;
+﻿using ColonyOS.Server.Services.Interfaces;
 
-namespace ColonyOS.ColonyStateService.Workers
+namespace ColonyOS.Server.Workers
 {
     public class ColonySimulationWorker : BackgroundService
     {

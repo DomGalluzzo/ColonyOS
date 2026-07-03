@@ -1,8 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ColonyOS.ColonyStateService.Services.Interfaces;
-using ColonyOS.ColonyStateService.Models.ColonyState;
+using ColonyOS.Server.Services.Interfaces;
+using ColonyOS.Server.Models.ColonyState;
 
-namespace ColonyOS.ColonyStateService.Controllers
+namespace ColonyOS.Server.Controllers
 {
     [ApiController]
     [Route("api/colony-state")]

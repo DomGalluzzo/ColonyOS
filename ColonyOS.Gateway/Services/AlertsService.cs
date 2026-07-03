@@ -1,12 +1,12 @@
-using ColonyOS.ColonyStateService.Builders.Alerts;
-using ColonyOS.ColonyStateService.Models.ColonyState;
-using ColonyOS.ColonyStateService.Models.ColonyState.Resources;
-using ColonyOS.ColonyStateService.Services.Interfaces;
+using ColonyOS.Server.Builders.Alerts;
+using ColonyOS.Server.Models.ColonyState;
+using ColonyOS.Server.Models.ColonyState.Resources;
+using ColonyOS.Server.Services.Interfaces;
 using ColonyOS.Shared.Enums.Alerts;
 using ColonyOS.Shared.Enums.ColonyResources;
 using ColonyOS.Shared.Models.Alerts;
 
-namespace ColonyOS.ColonyStateService.Services
+namespace ColonyOS.Server.Services
 {
     public class AlertsService : IAlertsService
     {

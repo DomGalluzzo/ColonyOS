@@ -1,4 +1,4 @@
-﻿namespace ColonyOS.Gateway.Configuration
+﻿namespace ColonyOS.Server.Configuration
 {
     public class ColonyStateServiceOptions
     {

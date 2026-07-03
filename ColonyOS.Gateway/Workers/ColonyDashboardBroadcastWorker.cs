@@ -1,8 +1,8 @@
-﻿using ColonyOS.Gateway.Hubs;
-using ColonyOS.Gateway.Services;
+﻿using ColonyOS.Server.Hubs;
+using ColonyOS.Server.Services;
 using Microsoft.AspNetCore.SignalR;
 
-namespace ColonyOS.Gateway.Workers
+namespace ColonyOS.Server.Workers
 {
     public class ColonyDashboardBroadcastWorker : BackgroundService
     {

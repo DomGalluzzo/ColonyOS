@@ -1,4 +1,4 @@
-using ColonyOS.ColonyStateService.Services.Interfaces;
+using ColonyOS.Server.Services.Interfaces;
 using ColonyOS.Shared.Enums.Target;
 using ColonyOS.Shared.Enums.Tasks;
 using ColonyOS.Shared.Mappers;
@@ -6,7 +6,7 @@ using ColonyOS.Shared.Models.Crew;
 using ColonyOS.Shared.Models.Requests;
 using ColonyOS.Shared.Models.Tasks;
 
-namespace ColonyOS.ColonyStateService.Services
+namespace ColonyOS.Server.Services
 {
     public class TaskService : ITaskService
     {

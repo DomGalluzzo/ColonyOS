@@ -1,8 +1,8 @@
-using ColonyOS.ColonyStateService.Services.Interfaces;
+using ColonyOS.Server.Services.Interfaces;
 using ColonyOS.Shared.Enums.Crew;
 using ColonyOS.Shared.Models.Crew;
 
-namespace ColonyOS.ColonyStateService.Services
+namespace ColonyOS.Server.Services
 {
     public class CrewMemberService : ICrewMemberService
     {

@@ -1,11 +1,11 @@
 using ColonyOS.Shared.Models.Requests;
-using ColonyOS.ColonyStateService.Services.Interfaces;
+using ColonyOS.Server.Services.Interfaces;
 using ColonyOS.Shared.Enums.Task;
 using ColonyOS.Shared.Enums.Tasks;
 using ColonyOS.Shared.Models.Events;
 using ColonyOS.Shared.Enums.ColonyResources;
 
-namespace ColonyOS.ColonyStateService.Services
+namespace ColonyOS.Server.Services
 {
     public class ResourceThresholdBreachTaskHandler : IResourceThresholdBreachTaskHandler
     {

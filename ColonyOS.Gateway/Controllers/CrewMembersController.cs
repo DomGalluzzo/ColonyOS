@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using ColonyOS.ColonyStateService.Services.Interfaces;
+using ColonyOS.Server.Services.Interfaces;
 
-namespace ColonyOS.ColonyStateService.Controllers
+namespace ColonyOS.Server.Controllers
 {
     [ApiController]
     [Route("api/crew-members")]

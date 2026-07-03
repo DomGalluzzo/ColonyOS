@@ -1,8 +1,8 @@
-﻿using ColonyOS.ColonyStateService.Services.Interfaces;
+﻿using ColonyOS.Server.Services.Interfaces;
 using ColonyOS.Shared.Models.Alerts;
 using Microsoft.AspNetCore.Mvc;
 
-namespace ColonyOS.ColonyStateService.Controllers
+namespace ColonyOS.Server.Controllers
 {
     [ApiController]
     [Route("api/alerts")]

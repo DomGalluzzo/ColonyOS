@@ -1,6 +1,6 @@
 using ColonyOS.Shared.Enums.ColonyResources;
 
-namespace ColonyOS.ColonyStateService.Models.ColonyState.Resources
+namespace ColonyOS.Server.Models.ColonyState.Resources
 {
     public class ColonyResource
     {

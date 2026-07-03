@@ -1,8 +1,8 @@
-using ColonyOS.ColonyStateService.Models.ColonyState;
+using ColonyOS.Server.Models.ColonyState;
 using ColonyOS.Shared.Models.Requests;
 using ColonyOS.Shared.Models.Tasks;
 
-namespace ColonyOS.ColonyStateService.Services.Interfaces
+namespace ColonyOS.Server.Services.Interfaces
 {
     public interface IColonyStateService
     {

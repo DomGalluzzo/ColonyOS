@@ -1,6 +1,6 @@
 using ColonyOS.Shared.Models.Crew;
 
-namespace ColonyOS.ColonyStateService.Services.Interfaces
+namespace ColonyOS.Server.Services.Interfaces
 {
     public interface ICrewMemberService
     {

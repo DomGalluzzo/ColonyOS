@@ -1,13 +1,13 @@
-using ColonyOS.ColonyStateService.Models.ColonyState;
-using ColonyOS.ColonyStateService.Models.ColonyState.Resources;
-using ColonyOS.ColonyStateService.Services.Interfaces;
+using ColonyOS.Server.Models.ColonyState;
+using ColonyOS.Server.Models.ColonyState.Resources;
+using ColonyOS.Server.Services.Interfaces;
 using ColonyOS.Shared.Enums.ColonyResources;
 using ColonyOS.Shared.Enums.Crew;
 using ColonyOS.Shared.Enums.Tasks;
 using ColonyOS.Shared.Models.Crew;
 using ColonyOS.Shared.Models.Tasks;
 
-namespace ColonyOS.ColonyStateService.Services
+namespace ColonyOS.Server.Services
 {
     public class ColonySimulationService : IColonySimulationService
     {

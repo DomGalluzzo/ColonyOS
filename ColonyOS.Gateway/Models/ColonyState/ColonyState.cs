@@ -1,9 +1,9 @@
-using ColonyOS.ColonyStateService.Models.ColonyState.Resources;
+using ColonyOS.Server.Models.ColonyState.Resources;
 using ColonyOS.Shared.Models.Alerts;
 using ColonyOS.Shared.Models.Crew;
 using ColonyOS.Shared.Models.Tasks;
 
-namespace ColonyOS.ColonyStateService.Models.ColonyState
+namespace ColonyOS.Server.Models.ColonyState
 {
     public class ColonyState
     {

@@ -1,7 +1,7 @@
-using ColonyOS.ColonyStateService.Services.Interfaces;
+using ColonyOS.Server.Services.Interfaces;
 using ColonyOS.Shared.Models.Events;
 
-namespace ColonyOS.ColonyStateService.Services
+namespace ColonyOS.Server.Services
 {
     public class EventPublisherService : IEventPublisherService
     {

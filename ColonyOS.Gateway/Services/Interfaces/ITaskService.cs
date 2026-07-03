@@ -3,7 +3,7 @@ using ColonyOS.Shared.Enums.Target;
 using ColonyOS.Shared.Models.Tasks;
 using ColonyOS.Shared.Models.Crew;
 
-namespace ColonyOS.ColonyStateService.Services.Interfaces
+namespace ColonyOS.Server.Services.Interfaces
 {
     public interface ITaskService
     {

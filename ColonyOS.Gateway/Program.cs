@@ -1,10 +1,8 @@
-using ColonyOS.Gateway.Hubs;
-using ColonyOS.Gateway.Constants;
-using ColonyOS.Gateway.Services;
-using ColonyOS.Gateway.Workers;
-using ColonyOS.ColonyStateService.Services.Interfaces;
-using ColonyOS.ColonyStateService.Services;
-using ColonyOS.ColonyStateService.Workers;
+using ColonyOS.Server.Hubs;
+using ColonyOS.Server.Constants;
+using ColonyOS.Server.Services;
+using ColonyOS.Server.Workers;
+using ColonyOS.Server.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 

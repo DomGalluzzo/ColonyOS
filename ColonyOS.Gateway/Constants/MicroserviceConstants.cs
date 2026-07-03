@@ -1,4 +1,4 @@
-﻿namespace ColonyOS.Gateway.Constants
+﻿namespace ColonyOS.Server.Constants
 {
     public static class MicroserviceConstants
     {

@@ -1,6 +1,6 @@
 using ColonyOS.Shared.Enums.Alerts;
 
-namespace ColonyOS.ColonyStateService.Builders.Alerts
+namespace ColonyOS.Server.Builders.Alerts
 {
     public static class AlertMessageBuilder
     {
