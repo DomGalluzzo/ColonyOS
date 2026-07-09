@@ -21,10 +21,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ColonyOS.Alerts\ColonyOS.Alerts.csproj" />
+    <ProjectReference Include="..\ColonyOS.Crew\ColonyOS.Crew.csproj" />
+    <ProjectReference Include="..\ColonyOS.EventBus\ColonyOS.EventBus.csproj" />
     <ProjectReference Include="..\ColonyOS.Shared\ColonyOS.Shared.csproj" />
     <ProjectReference Include="..\ColonyOS.Client\ColonyOS.Client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
+    <ProjectReference Include="..\ColonyOS.State\ColonyOS.State.csproj" />
+    <ProjectReference Include="..\ColonyOS.Tasks\ColonyOS.Tasks.csproj" />
   </ItemGroup>
 
 </Project>

@@ -2,6 +2,8 @@ using ColonyOS.Server.Hubs;
 using ColonyOS.Server.Services;
 using ColonyOS.Server.Workers;
 using ColonyOS.Server.Services.Interfaces;
+using ColonyOS.State;
+using ColonyOS.EventBus;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,6 +47,9 @@ app.UseCors("AllowAngular");
 
 app.UseAuthorization();
 
+builder.Services
+    .AddStateModule(app.Configuration)
+    .AddEventBus();
 
 app.MapControllers();
 app.MapHub<ColonyDashboardHub>("/hubs/colony-dashboard");

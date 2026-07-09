@@ -1,8 +1,8 @@
-using ColonyOS.Shared.Enums.ColonyResources;
+﻿using ColonyOS.Shared.Enums.ColonyResources;
 
-namespace ColonyOS.Server.Models.ColonyState.Resources
+namespace ColonyOS.State.Domain
 {
-    public class ResourceDynamics
+    public class ColonyResourceDynamics
     {
         public decimal BaseRatePerTick { get; set; }
         public ColonyResourceTrendEnum Trend { get; set; }
