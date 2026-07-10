@@ -5,7 +5,8 @@ namespace ColonyOS.Alerts.Domain
 {
     public class ColonyAlert
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
+        public int ColonyId { get; set; }
         public required string Title { get; set; }
         public required string Message { get; set; }
         public AlertTypeEnum Type { get; set; }
@@ -14,6 +15,6 @@ namespace ColonyOS.Alerts.Domain
         public bool Acknowledged { get; set; }
         public DateTime CreatedUtc { get; set; }
         public DateTime? AcknowledgedAtUtc { get; set; }
-        public int? RelatedTaskId { get; set; }
+        public Guid? RelatedTaskId { get; set; }
     }
 }

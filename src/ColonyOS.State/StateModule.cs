@@ -13,11 +13,10 @@ namespace ColonyOS.State
             IConfiguration configuration)
         {
             services.AddDbContext<StateDbContext>(options =>
-                options.UseSqlite(sqlLite =>
-                {
-                    sqlLite.CommandTimeout(30);
-                    configuration.GetConnectionString("StateDb");
-                }
+                options.UseSqlite(
+                    configuration.GetConnectionString("StateDb")
+                        ?? throw new InvalidOperationException("Connection string 'StateDb' is not configured."),
+                    sqlLite => sqlLite.CommandTimeout(30)
             ));
 
             services.AddScoped<IStateService, StateService>();

@@ -13,11 +13,10 @@ namespace ColonyOS.Crew
             IConfiguration configuration)
         {
             services.AddDbContext<CrewDbContext>(options =>
-                options.UseSqlite(sqlLite =>
-                {
-                    sqlLite.CommandTimeout(30);
-                    configuration.GetConnectionString("CrewDb");
-                }
+                options.UseSqlite(
+                    configuration.GetConnectionString("CrewDb")
+                        ?? throw new InvalidOperationException("Connection string 'CrewDb' is not configured."),
+                    sqlLite => sqlLite.CommandTimeout(30)
             ));
 
             services.AddScoped<ICrewService, CrewService>();

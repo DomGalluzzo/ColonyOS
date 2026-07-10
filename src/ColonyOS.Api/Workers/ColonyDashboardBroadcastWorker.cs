@@ -1,4 +1,4 @@
-﻿using ColonyOS.Server.Hubs;
+using ColonyOS.Server.Hubs;
 using ColonyOS.Server.Services.Interfaces;
 using Microsoft.AspNetCore.SignalR;
 
@@ -6,17 +6,18 @@ namespace ColonyOS.Server.Workers
 {
     public class ColonyDashboardBroadcastWorker : BackgroundService
     {
-        private readonly IColonyStateService _colonyStateService;
         private readonly IHubContext<ColonyDashboardHub> _hubContext;
         private readonly ILogger<ColonyDashboardBroadcastWorker> _logger;
+        private readonly IServiceScopeFactory _scopeFactory;
 
-        public ColonyDashboardBroadcastWorker(IColonyStateService colonyStateService,
+        public ColonyDashboardBroadcastWorker(
             IHubContext<ColonyDashboardHub> hubContext,
-            ILogger<ColonyDashboardBroadcastWorker> logger)
+            ILogger<ColonyDashboardBroadcastWorker> logger,
+            IServiceScopeFactory scopeFactory)
         {
-            _colonyStateService = colonyStateService;
             _hubContext = hubContext;
             _logger = logger;
+            _scopeFactory = scopeFactory;
         }
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
@@ -27,17 +28,18 @@ namespace ColonyOS.Server.Workers
             {
                 try
                 {
-                    var state = await _colonyStateService.GetCurrentStateAsync(cancellationToken);
+                    using var scope = _scopeFactory.CreateScope();
+                    var colonyStateService = scope.ServiceProvider.GetRequiredService<IColonyStateService>();
+                    var state = await colonyStateService.GetCurrentStateAsync(cancellationToken);
 
                     await _hubContext.Clients.All.SendAsync(
                         "ColonyStateUpdated",
                         state,
-                        cancellationToken
-                    );
+                        cancellationToken);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error processing colony simulation tick");
+                    _logger.LogError(ex, "Error broadcasting colony state.");
                 }
             }
         }

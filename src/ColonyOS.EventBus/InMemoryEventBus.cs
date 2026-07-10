@@ -14,7 +14,7 @@ namespace ColonyOS.EventBus
             _logger = logger;
         }
 
-        public async Task PublishAsync<T>(T domainEvent, CancellationToken cancellationToken = default) where T : IDomainEvent
+        public async Task PublishAsync<T>(T domainEvent, CancellationToken cancellationToken = default) where T : class
         {
             // Scoped resolve, since subscribers may need scoped services (e.g. DbContext)
             using var scope = _serviceProvider.CreateScope();

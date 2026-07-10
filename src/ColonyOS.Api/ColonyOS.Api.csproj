@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>dfe3db0c-a0cd-49ff-8bef-d97345c88b1f</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <SpaRoot>..\ColonyOS.Client</SpaRoot>
+    <SpaRoot>..\..\client\ColonyOS.Client</SpaRoot>
     <SpaProxyLaunchCommand>npm start</SpaProxyLaunchCommand>
     <SpaProxyServerUrl>https://localhost:64030</SpaProxyServerUrl>
   </PropertyGroup>
@@ -17,6 +17,7 @@
       <Version>9.*-*</Version>
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.6" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
   </ItemGroup>
 
@@ -25,7 +26,7 @@
     <ProjectReference Include="..\ColonyOS.Crew\ColonyOS.Crew.csproj" />
     <ProjectReference Include="..\ColonyOS.EventBus\ColonyOS.EventBus.csproj" />
     <ProjectReference Include="..\ColonyOS.Shared\ColonyOS.Shared.csproj" />
-    <ProjectReference Include="..\ColonyOS.Client\ColonyOS.Client.esproj">
+    <ProjectReference Include="..\..\client\ColonyOS.Client\ColonyOS.Client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="..\ColonyOS.State\ColonyOS.State.csproj" />

@@ -1,5 +1,5 @@
-﻿using ColonyOS.Server.Services.Interfaces;
-using ColonyOS.Shared.Models.Alerts;
+using ColonyOS.Alerts.Domain;
+using ColonyOS.Alerts.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ColonyOS.Server.Controllers
@@ -8,6 +8,8 @@ namespace ColonyOS.Server.Controllers
     [Route("api/[controller]")]
     public class AlertsController : ControllerBase
     {
+        private const int DefaultColonyId = 1;
+
         private readonly IAlertsService _alertService;
 
         public AlertsController(IAlertsService alertService)
@@ -16,10 +18,10 @@ namespace ColonyOS.Server.Controllers
         }
 
         [HttpGet]
-        [ProducesResponseType(typeof(IReadOnlyCollection<Alert>), StatusCodes.Status200OK)]
-        public ActionResult<IReadOnlyCollection<Alert>> GetAll()
+        [ProducesResponseType(typeof(IReadOnlyCollection<ColonyAlert>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IReadOnlyCollection<ColonyAlert>>> GetAll(CancellationToken cancellationToken)
         {
-            var alerts = _alertService.GetAll();
+            var alerts = await _alertService.GetAllColonyAlertsAsync(DefaultColonyId, cancellationToken);
 
             return Ok(alerts);
         }
@@ -27,9 +29,9 @@ namespace ColonyOS.Server.Controllers
         [HttpPost("{alertId:guid}/acknowledge")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public IActionResult Acknowledge(Guid alertId)
+        public async Task<IActionResult> Acknowledge(Guid alertId, CancellationToken cancellationToken)
         {
-            var acknowledged = _alertService.Acknowledge(alertId);
+            var acknowledged = await _alertService.AcknowledgeAsync(alertId, cancellationToken);
 
             if (!acknowledged)
                 return NotFound();

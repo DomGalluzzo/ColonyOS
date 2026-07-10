@@ -13,9 +13,12 @@ namespace ColonyOS.Alerts.Data
         {
             modelBuilder.Entity<ColonyAlert>(entity =>
             {
-                entity.ToTable("Alerts", "dbo");
+                entity.ToTable("Alerts");
 
                 entity.HasKey(a => a.Id);
+
+                entity.Property(a => a.ColonyId)
+                    .IsRequired();
 
                 entity.Property(a => a.Title)
                     .IsRequired();

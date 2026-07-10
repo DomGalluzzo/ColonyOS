@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using ColonyOS.State.Domain;
 
 namespace ColonyOS.State.Services
 {
     public interface IStateService
     {
+        Task<IReadOnlyList<ColonyResource>> GetResourcesAsync(CancellationToken cancellationToken = default);
+        Task SaveResourcesAsync(IEnumerable<ColonyResource> resources, CancellationToken cancellationToken = default);
     }
 }

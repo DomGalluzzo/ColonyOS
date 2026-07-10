@@ -1,18 +1,18 @@
-﻿using ColonyOS.Server.Services.Interfaces;
+using ColonyOS.Server.Services.Interfaces;
 
 namespace ColonyOS.Server.Workers
 {
     public class ColonySimulationWorker : BackgroundService
     {
-        private readonly IColonyStateService _colonyStateService;
         private readonly ILogger<ColonySimulationWorker> _logger;
+        private readonly IServiceScopeFactory _scopeFactory;
 
         public ColonySimulationWorker(
-            IColonyStateService colonyStateService,
-            ILogger<ColonySimulationWorker> logger)
+            ILogger<ColonySimulationWorker> logger,
+            IServiceScopeFactory scopeFactory)
         {
-            _colonyStateService = colonyStateService;
             _logger = logger;
+            _scopeFactory = scopeFactory;
         }
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
@@ -23,7 +23,10 @@ namespace ColonyOS.Server.Workers
             {
                 try
                 {
-                    await _colonyStateService.ProcessSimulationTick();
+                    using var scope = _scopeFactory.CreateScope();
+                    var colonyStateService = scope.ServiceProvider.GetRequiredService<IColonyStateService>();
+
+                    await colonyStateService.ProcessSimulationTick();
                 }
                 catch (Exception ex)
                 {
