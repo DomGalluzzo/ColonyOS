@@ -5,10 +5,7 @@ namespace ColonyOS.State.Data
 {
     public class StateDbContext : DbContext
     {
-        public StateDbContext(DbContextOptions<StateDbContext> options)
-            : base(options)
-        {
-        }
+        public StateDbContext(DbContextOptions<StateDbContext> options) : base(options) {}
 
         public DbSet<ColonyResource> Resources => Set<ColonyResource>();
 
@@ -16,7 +13,7 @@ namespace ColonyOS.State.Data
         {
             modelBuilder.Entity<ColonyResource>(entity =>
             {
-                entity.ToTable("resources", "state");
+                entity.ToTable("Resources", "state");
 
                 entity.HasKey(r => r.Id);
                 entity.Property(r => r.ResourceType)

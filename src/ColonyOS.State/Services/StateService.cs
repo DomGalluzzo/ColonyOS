@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using ColonyOS.EventBus;
 using ColonyOS.State.Data;
-using Microsoft.Extensions.Logging;
 
 namespace ColonyOS.State.Services
 {
