@@ -13,7 +13,7 @@ namespace ColonyOS.Tasks.Data
         {
             modelBuilder.Entity<ColonyTask>(entity =>
             {
-                entity.ToTable("ColonyTasks", "tasks");
+                entity.ToTable("ColonyTasks", "dbo");
 
                 entity.HasKey(t => t.Id);
 

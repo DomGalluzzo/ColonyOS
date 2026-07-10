@@ -4,6 +4,8 @@ using ColonyOS.Server.Workers;
 using ColonyOS.Server.Services.Interfaces;
 using ColonyOS.State;
 using ColonyOS.EventBus;
+using ColonyOS.Tasks;
+using ColonyOS.Alerts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,6 +51,8 @@ app.UseAuthorization();
 
 builder.Services
     .AddStateModule(app.Configuration)
+    .AddTasksModule(app.Configuration)
+    .AddAlertsModule(app.Configuration)
     .AddEventBus();
 
 app.MapControllers();

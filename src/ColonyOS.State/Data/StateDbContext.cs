@@ -13,7 +13,7 @@ namespace ColonyOS.State.Data
         {
             modelBuilder.Entity<ColonyResource>(entity =>
             {
-                entity.ToTable("Resources", "state");
+                entity.ToTable("Resources", "dbo");
 
                 entity.HasKey(r => r.Id);
                 entity.Property(r => r.ResourceType)

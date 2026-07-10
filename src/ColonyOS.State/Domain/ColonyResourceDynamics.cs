@@ -9,6 +9,6 @@ namespace ColonyOS.State.Domain
         public double Modifier { get; set; } = 1.0;
         public bool IsPaused { get; set; }
         public TimeSpan TickInterval { get; set; } = TimeSpan.FromSeconds(5);
-        public DateTime LastTickUtc { get; set; } = DateTime.UtcNow;
+        public DateTime LastTickUtc { get; set; }
     }
 }
