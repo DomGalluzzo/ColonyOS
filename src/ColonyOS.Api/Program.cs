@@ -6,6 +6,7 @@ using ColonyOS.State;
 using ColonyOS.EventBus;
 using ColonyOS.Tasks;
 using ColonyOS.Alerts;
+using ColonyOS.Crew;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,9 +51,10 @@ app.UseCors("AllowAngular");
 app.UseAuthorization();
 
 builder.Services
+    .AddAlertsModule(app.Configuration)
+    .AddCrewModule(app.Configuration)
     .AddStateModule(app.Configuration)
     .AddTasksModule(app.Configuration)
-    .AddAlertsModule(app.Configuration)
     .AddEventBus();
 
 app.MapControllers();
