@@ -2,15 +2,19 @@
 using ColonyOS.Alerts.Data;
 using ColonyOS.Alerts.Services;
 using Moq;
+using ColonyOS.Shared.Repositories;
+using ColonyOS.Alerts.Domain;
 
 namespace ColonyOS.UnitTests.Modules.AlertsModuleTests
 {
     public abstract class BaseAlertsServiceTests
     {
         protected int colonyId;
+        protected Guid colonyAlertGuid;
 
         protected Mock<ILogger<AlertsService>> mockLogger;
-        protected Mock<AlertsDbContext> mockAlertsDbContext;
+        protected Mock<IRepository<ColonyAlert>> mockColonyAlertsRepository;
+        protected Mock<IAlertsUnitOfWork> mockAlertsUnitOfWork;
 
         protected AlertsService alertsService;
 
@@ -18,24 +22,41 @@ namespace ColonyOS.UnitTests.Modules.AlertsModuleTests
         protected virtual void Setup()
         {
             colonyId = 1;
+            colonyAlertGuid = new Guid();
 
             mockLogger = new Mock<ILogger<AlertsService>>();
-            mockAlertsDbContext = GetMockAlertsDbContext();
+            mockColonyAlertsRepository = GetMockColonyAlertsRepository();
+            mockAlertsUnitOfWork = GetMockAlertsUnitOfWork();
 
             alertsService = GetAlertsService();
         }
 
-        protected virtual Mock<AlertsDbContext> GetMockAlertsDbContext()
+        protected virtual Mock<IRepository<ColonyAlert>> GetMockColonyAlertsRepository()
         {
-            var mockDbContext = new Mock<AlertsDbContext>();
+            var mockRepo = new Mock<IRepository<ColonyAlert>>();
+            mockRepo.Setup(r => r.GetByIdAsync(It.IsAny<object>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ColonyAlert()
+                {
+                    Id = colonyAlertGuid,
+                    Title = "Title",
+                    Message = "Message"
+                });
 
-            return mockDbContext;
+            return mockRepo;
+        }
+
+        protected virtual Mock<IAlertsUnitOfWork> GetMockAlertsUnitOfWork()
+        {
+            var mockUnitOfWork = new Mock<IAlertsUnitOfWork>();
+
+            return mockUnitOfWork;
         }
 
         protected virtual AlertsService GetAlertsService()
         {
             return new AlertsService(mockLogger.Object,
-                mockAlertsDbContext.Object);
+                mockColonyAlertsRepository.Object,
+                mockAlertsUnitOfWork.Object);
         }
     }
 }

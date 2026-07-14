@@ -1,18 +1,19 @@
 using Microsoft.Extensions.Logging;
-using Microsoft.EntityFrameworkCore;
 using ColonyOS.Alerts.Builders;
 using ColonyOS.Alerts.Data;
 using ColonyOS.Alerts.Domain;
 using ColonyOS.Shared.Enums.Alerts;
 using ColonyOS.Shared.Enums.ColonyResources;
 using ColonyOS.Shared.Models.Events;
+using ColonyOS.Shared.Repositories;
 
 namespace ColonyOS.Alerts.Services
 {
     public class AlertsService : IAlertsService
     {
         private readonly ILogger<AlertsService> _logger;
-        private readonly AlertsDbContext _alertsDbContext;
+        private readonly IRepository<ColonyAlert> _colonyAlertsRepository;
+        private readonly IAlertsUnitOfWork _alertsUnitOfWork;
 
         private static readonly IReadOnlyCollection<ResourceAlertRule> ResourceAlertRules =
         [
@@ -26,34 +27,37 @@ namespace ColonyOS.Alerts.Services
 
         public AlertsService(
             ILogger<AlertsService> logger,
-            AlertsDbContext alertsDbContext)
+            IRepository<ColonyAlert> colonyAlertsRepository,
+            IAlertsUnitOfWork alertsUnitOfWork)
         {
             _logger = logger;
-            _alertsDbContext = alertsDbContext;
+            _colonyAlertsRepository = colonyAlertsRepository;
+            _alertsUnitOfWork = alertsUnitOfWork;
         }
 
         public async Task<IReadOnlyCollection<ColonyAlert>> GetAllColonyAlertsAsync(int colonyId,
             CancellationToken cancellationToken = default)
         {
-            return await _alertsDbContext.ColonyAlerts
-                .AsNoTracking()
-                .Where(alert => alert.ColonyId == colonyId)
+            var colonyAlerts = await _colonyAlertsRepository
+                .FindAsync(alert => alert.ColonyId == colonyId);
+
+            return colonyAlerts
                 .OrderBy(alert => alert.Acknowledged)
                 .ThenByDescending(alert => alert.Severity)
                 .ThenByDescending(alert => alert.CreatedUtc)
-                .ToListAsync(cancellationToken);
+                .ToList();
         }
 
         public async Task<bool> AcknowledgeAsync(Guid alertId, CancellationToken cancellationToken = default)
         {
-            var alert = await _alertsDbContext.ColonyAlerts.FindAsync([alertId], cancellationToken);
+            var alert = await _colonyAlertsRepository.GetByIdAsync(alertId, cancellationToken);
             if (alert is null)
                 return false;
 
             alert.Acknowledged = true;
             alert.AcknowledgedAtUtc = DateTime.UtcNow;
 
-            await _alertsDbContext.SaveChangesAsync(cancellationToken);
+            await _alertsUnitOfWork.SaveChangesAsync(cancellationToken);
 
             return true;
         }
@@ -69,14 +73,13 @@ namespace ColonyOS.Alerts.Services
             if (rule is null)
                 return null;
 
-            var existingActiveAlert = await _alertsDbContext.ColonyAlerts.AnyAsync(
-                alert =>
+            var existingActiveAlert = await _colonyAlertsRepository.FindFirstOrDefaultAsync(alert =>
                     alert.ColonyId == colonyId &&
                     alert.Type == rule.AlertType &&
                     !alert.Acknowledged,
                 cancellationToken);
 
-            if (existingActiveAlert)
+            if (existingActiveAlert == null)
                 return null;
 
             var alert = new ColonyAlert
@@ -92,8 +95,8 @@ namespace ColonyOS.Alerts.Services
                 Acknowledged = false
             };
 
-            _alertsDbContext.ColonyAlerts.Add(alert);
-            await _alertsDbContext.SaveChangesAsync(cancellationToken);
+            await _colonyAlertsRepository.AddAsync(alert, cancellationToken);
+            await _alertsUnitOfWork.SaveChangesAsync(cancellationToken);
 
             _logger.LogInformation(
                 "Created alert {AlertId} from resource threshold event {EventId}.",

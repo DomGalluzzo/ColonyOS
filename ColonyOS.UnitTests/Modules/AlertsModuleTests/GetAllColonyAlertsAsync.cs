@@ -1,10 +1,11 @@
 ﻿using Moq;
 using ColonyOS.Alerts.Domain;
+using System.Linq.Expressions;
 
 namespace ColonyOS.UnitTests.Modules.AlertsModuleTests
 {
     [TestFixture]
-    public class GetAllAlertsAsync : BaseAlertsServiceTests
+    public class GetAllColonyAlertsAsync : BaseAlertsServiceTests
     {
         [Test]
         public async Task ItShouldReturnReadOnlyCollectionOfColonyAlert()
@@ -19,7 +20,8 @@ namespace ColonyOS.UnitTests.Modules.AlertsModuleTests
         {
             await alertsService.GetAllColonyAlertsAsync(colonyId);
 
-            mockAlertsDbContext.Verify(context => context.ColonyAlerts, Times.Once());
+            mockColonyAlertsRepository.Verify(repo => repo.FindAsync(It.IsAny<Expression<Func<ColonyAlert, bool>>>(), It.IsAny<CancellationToken>()),
+                Times.Once());
         }
 
         [Test]
