@@ -15,6 +15,20 @@ namespace ColonyOS.Tasks.Services
         private readonly ILogger<TasksService> _logger;
         private readonly TasksDbContext _tasksDbContext;
 
+        private static readonly List<TaskStatusEnum> OpenStatuses =
+        [
+            TaskStatusEnum.InProgress,
+            TaskStatusEnum.Pending,
+            TaskStatusEnum.Assigned
+        ];
+
+        private static readonly List<TaskStatusEnum> TerminalStatuses =
+        [
+            TaskStatusEnum.Completed,
+            TaskStatusEnum.Cancelled,
+            TaskStatusEnum.Failed
+        ];
+
         public TasksService(
             ILogger<TasksService> logger,
             TasksDbContext tasksDbContext)
@@ -48,7 +62,7 @@ namespace ColonyOS.Tasks.Services
             return await _tasksDbContext.ColonyTasks
                 .AsNoTracking()
                 .AnyAsync(
-                    task => task.TargetSystem == targetSystem && IsOpenStatus(task.Status),
+                    task => task.TargetSystem == targetSystem && OpenStatuses.Contains(task.Status),
                     cancellationToken);
         }
 
@@ -93,7 +107,7 @@ namespace ColonyOS.Tasks.Services
             if (request.Status == TaskStatusEnum.InProgress)
                 task.StartedAtUtc ??= DateTime.UtcNow;
 
-            if (IsTerminalStatus(request.Status))
+            if (TerminalStatuses.Contains(request.Status))
             {
                 task.CompletedAtUtc ??= DateTime.UtcNow;
                 task.AssignedCrewMemberId = null;
@@ -108,7 +122,7 @@ namespace ColonyOS.Tasks.Services
         public async Task<TaskItem?> AssignCrewToTaskAsync(AssignCrewToTaskRequest request, CancellationToken cancellationToken = default)
         {
             var task = await _tasksDbContext.ColonyTasks.FindAsync([request.TaskId], cancellationToken);
-            if (task is null || IsTerminalStatus(task.Status))
+            if (task is null || TerminalStatuses.Contains(task.Status))
                 return null;
 
             task.AssignedCrewMemberId = request.CrewMemberId;
@@ -149,7 +163,7 @@ namespace ColonyOS.Tasks.Services
             task.AssignedAtUtc = null;
             task.StartedAtUtc = null;
 
-            if (!IsTerminalStatus(task.Status))
+            if (!TerminalStatuses.Contains(task.Status))
                 task.Status = TaskStatusEnum.Pending;
 
             await _tasksDbContext.SaveChangesAsync(cancellationToken);
@@ -212,16 +226,6 @@ namespace ColonyOS.Tasks.Services
             entity.ProgressPercentage = task.ProgressPercentage;
             entity.StartingResourcePercentage = task.StartingResourcePercentage;
             entity.TargetResourcePercentage = task.TargetResourcePercentage;
-        }
-
-        private static bool IsOpenStatus(TaskStatusEnum status)
-        {
-            return status is TaskStatusEnum.InProgress or TaskStatusEnum.Pending or TaskStatusEnum.Assigned;
-        }
-
-        private static bool IsTerminalStatus(TaskStatusEnum status)
-        {
-            return status is TaskStatusEnum.Completed or TaskStatusEnum.Cancelled or TaskStatusEnum.Failed;
         }
     }
 }

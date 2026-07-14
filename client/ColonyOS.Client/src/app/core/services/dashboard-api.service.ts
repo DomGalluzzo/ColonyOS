@@ -11,6 +11,6 @@ export class DashboardApiService {
     constructor(private readonly http: HttpClient) {}
 
     public getColonyState(): Observable<ColonyState> {
-        return this.http.get<ColonyState>(apiRoutes.dashboard.state);
+        return this.http.get<ColonyState>(apiRoutes.state);
     }
 }

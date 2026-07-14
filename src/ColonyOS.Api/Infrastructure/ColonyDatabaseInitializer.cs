@@ -146,7 +146,7 @@ namespace ColonyOS.Server.Infrastructure
                 new ColonyResource
                 {
                     Title = "Water",
-                    Percentage = 42m,
+                    Percentage = 75m,
                     MinThreshold = 40m,
                     ResourceType = ColonyResourceTypeEnum.Water,
                     ResourceDynamics = new ColonyResourceDynamics
@@ -159,7 +159,7 @@ namespace ColonyOS.Server.Infrastructure
                 new ColonyResource
                 {
                     Title = "Power",
-                    Percentage = 20m,
+                    Percentage = 20.01m,
                     MinThreshold = 20m,
                     ResourceType = ColonyResourceTypeEnum.Power,
                     ResourceDynamics = new ColonyResourceDynamics

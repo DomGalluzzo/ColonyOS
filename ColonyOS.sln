@@ -5,23 +5,25 @@ VisualStudioVersion = 17.14.36717.8
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ColonyOS.Alerts", "src\ColonyOS.Alerts\ColonyOS.Alerts.csproj", "{32904A9A-2CE1-40D6-82F2-C9B746DB2328}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ColonyOS.Alerts", "src\ColonyOS.Alerts\ColonyOS.Alerts.csproj", "{32904A9A-2CE1-40D6-82F2-C9B746DB2328}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ColonyOS.Api", "src\ColonyOS.Api\ColonyOS.Api.csproj", "{20E08AB2-0D92-4321-B24F-996C73CB1BDE}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ColonyOS.Api", "src\ColonyOS.Api\ColonyOS.Api.csproj", "{20E08AB2-0D92-4321-B24F-996C73CB1BDE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ColonyOS.Crew", "src\ColonyOS.Crew\ColonyOS.Crew.csproj", "{6D510772-2E5A-4F0B-889B-7CC5B10DADC2}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ColonyOS.Crew", "src\ColonyOS.Crew\ColonyOS.Crew.csproj", "{6D510772-2E5A-4F0B-889B-7CC5B10DADC2}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ColonyOS.EventBus", "src\ColonyOS.EventBus\ColonyOS.EventBus.csproj", "{E681C3D2-D678-4EF4-9EA5-6C9063BDB21A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ColonyOS.EventBus", "src\ColonyOS.EventBus\ColonyOS.EventBus.csproj", "{E681C3D2-D678-4EF4-9EA5-6C9063BDB21A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ColonyOS.Shared", "src\ColonyOS.Shared\ColonyOS.Shared.csproj", "{1CA75F7C-AFA2-4F94-B5B3-11A7906D8E30}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ColonyOS.Shared", "src\ColonyOS.Shared\ColonyOS.Shared.csproj", "{1CA75F7C-AFA2-4F94-B5B3-11A7906D8E30}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ColonyOS.State", "src\ColonyOS.State\ColonyOS.State.csproj", "{F49A2B89-6266-450B-96FB-9897C6A70B6F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ColonyOS.State", "src\ColonyOS.State\ColonyOS.State.csproj", "{F49A2B89-6266-450B-96FB-9897C6A70B6F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ColonyOS.Tasks", "src\ColonyOS.Tasks\ColonyOS.Tasks.csproj", "{878C5A0C-D62E-45BB-BFE2-25760CF74BFF}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ColonyOS.Tasks", "src\ColonyOS.Tasks\ColonyOS.Tasks.csproj", "{878C5A0C-D62E-45BB-BFE2-25760CF74BFF}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "client", "client", "{2CB42F12-E813-91B3-7D11-3220E40BEF4A}"
 EndProject
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "ColonyOS.Client", "client\ColonyOS.Client\ColonyOS.Client.esproj", "{29E2CB97-97ED-48B5-89E0-365031E5F8AF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ColonyOS.UnitTests", "ColonyOS.UnitTests\ColonyOS.UnitTests.csproj", "{4DB69CF2-1822-40B9-B5A3-A94986C84C75}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -123,6 +125,18 @@ Global
 		{29E2CB97-97ED-48B5-89E0-365031E5F8AF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{29E2CB97-97ED-48B5-89E0-365031E5F8AF}.Release|x64.ActiveCfg = Release|Any CPU
 		{29E2CB97-97ED-48B5-89E0-365031E5F8AF}.Release|x86.ActiveCfg = Release|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Debug|x64.Build.0 = Debug|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Debug|x86.Build.0 = Debug|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Release|x64.ActiveCfg = Release|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Release|x64.Build.0 = Release|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Release|x86.ActiveCfg = Release|Any CPU
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -136,6 +150,7 @@ Global
 		{F49A2B89-6266-450B-96FB-9897C6A70B6F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{878C5A0C-D62E-45BB-BFE2-25760CF74BFF} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{29E2CB97-97ED-48B5-89E0-365031E5F8AF} = {2CB42F12-E813-91B3-7D11-3220E40BEF4A}
+		{4DB69CF2-1822-40B9-B5A3-A94986C84C75} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {03C1EBF5-8F0D-496F-BC44-22702E5519B2}
